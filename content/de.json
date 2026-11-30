@@ -496,7 +496,8 @@
       "rights": "Alle Rechte vorbehalten.",
       "top": "Nach oben",
       "built": "Gestaltet & entwickelt mit React, Vite und Tailwind CSS.",
-      "local": "Deutschland"
+      "local": "Deutschland",
+      "privacy": "Datenschutzerklärung"
     },
     "cmd": {
       "open": "Befehlsmenü öffnen",
@@ -523,14 +524,6 @@
     "meta": {
       "title": "Robin Hartmann — Backend-Entwickler · PHP & Laravel",
       "description": "Backend-Entwickler in Leipzig, der Buchungssysteme, interne Dashboards und APIs mit PHP, Laravel, Symfony und PostgreSQL entwickelt."
-    },
-    "consent": {
-      "title": "Diese Website verwendet Cookies",
-      "text": "Ich verwende Google Analytics, um zu verstehen, wie Besucher diese Website finden und nutzen, damit ich sie weiter verbessern kann. Ihre Auswahl können Sie jederzeit unter Cookie-Einstellungen ändern.",
-      "accept": "Akzeptieren",
-      "decline": "Ablehnen",
-      "privacy": "Datenschutzerklärung",
-      "settings": "Cookie-Einstellungen"
     },
     "study": {
       "eyebrow": "Fallstudie",

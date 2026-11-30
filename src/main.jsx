@@ -2,11 +2,11 @@ import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
-import { getConsent, startAnalytics, trackLink } from "./lib/analytics";
+import { startAnalytics, trackLink } from "./lib/analytics";
 import { TranslationProvider, getInitialLang, loadLocale } from "./lib/i18n";
 import { getRoute } from "./lib/route";
 
-if (getConsent() === "granted") startAnalytics();
+startAnalytics();
 
 const container = document.getElementById("root");
 const preferred = getInitialLang();

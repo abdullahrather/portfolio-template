@@ -27,7 +27,7 @@ const studies = en.projects.items
   .map((p) => ({ ...p, ...facts.projects.find((f) => f.id === p.id) }))
   .filter((p) => p.caseStudy);
 const studyPath = (study) => `work/${study.slug}/`;
-const analyticsOn = Boolean(site.analyticsId);
+const analyticsOn = Boolean(site.umamiWebsiteId);
 const calendars = readContent("activity.json").calendars ?? [];
 const activityOn = Boolean(site.github) && calendars.length > 0;
 
@@ -35,18 +35,17 @@ const server = await preview({ preview: { port: PORT, strictPort: true }, logLev
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined });
 const problems = [];
 
-const GOOGLE_ANALYTICS = /googletagmanager|google-analytics/;
+// The script comes from cloud.umami.is and visits are reported to gateway.umami.is.
+const UMAMI = /\.umami\.is\//;
 
-// `consent` is the stored choice; null means a first visit, with the banner showing when analytics are on.
-const openPage = async ({ consent = "denied", path = "", ...options } = {}) => {
+const openPage = async ({ path = "", ...options } = {}) => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
   // External services are not part of these checks.
-  await context.route(GOOGLE_ANALYTICS, (route) => route.abort());
-  if (consent) await context.addInitScript((value) => localStorage.setItem("analytics-consent", value), consent);
+  await context.route(UMAMI, (route) => route.abort());
   const page = await context.newPage();
   page.analyticsRequests = [];
   page.on("request", (request) => {
-    if (GOOGLE_ANALYTICS.test(request.url())) page.analyticsRequests.push(request.url());
+    if (UMAMI.test(request.url())) page.analyticsRequests.push(request.url());
   });
   page.on("pageerror", (error) => problems.push(error.message));
   page.on("console", (message) => {
@@ -221,56 +220,24 @@ try {
     assert.equal(await page.locator("h1").evaluate((h1) => h1.scrollWidth <= h1.clientWidth), true);
   });
 
-  if (analyticsOn) {
-    await check("the cookie banner leaves the headline readable on a phone", async () => {
-      const page = await openPage({ consent: null, ...phone });
-      await page.waitForTimeout(1200);
-      const headline = await page.locator("h1").boundingBox();
-      const banner = await page.getByRole("region", { name: en.ui.consent.title }).boundingBox();
-      assert.ok(headline.y + headline.height <= banner.y, "the headline ends above the banner");
-    });
-
-    await check("Google Analytics waits for consent", async () => {
-      const page = await openPage({ consent: null });
-      const banner = page.getByRole("region", { name: en.ui.consent.title });
-      assert.equal(await banner.count(), 1, "banner shows on a first visit");
-      assert.match(await banner.textContent(), /Google Analytics/, "banner names the analytics provider");
-      assert.deepEqual(page.analyticsRequests, [], "nothing loads before a choice");
-
-      await page.getByRole("button", { name: en.ui.consent.decline }).click();
-      await page.waitForTimeout(300);
-      assert.equal(await banner.count(), 0, "banner closes");
-      assert.deepEqual(page.analyticsRequests, [], "nothing loads after declining");
-
-      await page.getByRole("button", { name: en.ui.consent.settings }).click();
-      await page.getByRole("button", { name: en.ui.consent.accept }).click();
-      await page.waitForTimeout(300);
-      assert.ok(page.analyticsRequests.length > 0, "analytics load after accepting");
-
-      await page.reload({ waitUntil: "networkidle" });
-      assert.equal(await banner.count(), 0, "the choice is remembered");
-    });
-
-    await check("privacy page opens and links to cookie settings", async () => {
-      const page = await openPage({ consent: "granted", path: "privacy/" });
-      assert.equal(await page.locator("h1").first().innerText(), "Privacy Policy");
-      await page.getByRole("link", { name: "open cookie settings" }).click();
-      await page.getByRole("button", { name: en.ui.consent.decline }).waitFor();
-    });
-  } else {
-    await check("without an analytics ID, nothing asks for consent or loads analytics", async () => {
-      const page = await openPage({ consent: null });
+  // Umami sets no cookies, so it loads on the first visit and nothing asks for consent.
+  await check(
+    analyticsOn
+      ? "Umami loads on the first visit, with nothing to accept"
+      : "without an analytics ID, nothing loads analytics",
+    async () => {
+      const page = await openPage();
       await page.waitForTimeout(800);
-      assert.equal(await page.getByRole("region", { name: en.ui.consent.title }).count(), 0, "no banner");
-      assert.equal(await page.getByRole("button", { name: en.ui.consent.settings }).count(), 0, "no settings link");
-      assert.deepEqual(page.analyticsRequests, [], "no analytics requests");
-    });
+      if (analyticsOn) assert.ok(page.analyticsRequests.length > 0, "Umami loads");
+      else assert.deepEqual(page.analyticsRequests, [], "no analytics requests");
+      assert.equal(await page.getByRole("button", { name: /cookie/i }).count(), 0, "no cookie banner or settings");
+    },
+  );
 
-    await check("privacy page opens", async () => {
-      const page = await openPage({ path: "privacy/" });
-      assert.equal(await page.locator("h1").first().innerText(), "Privacy Policy");
-    });
-  }
+  await check("privacy page opens", async () => {
+    const page = await openPage({ path: "privacy/" });
+    assert.equal(await page.locator("h1").first().innerText(), "Privacy Policy");
+  });
 
   // GitHub Pages shows this for a missing address. The preview server doesn't, so it's opened directly.
   await check("the page-not-found page links home", async () => {
@@ -287,7 +254,7 @@ try {
     ...(studies.length > 1 ? [["light", studyPath(studies.at(-1))]] : []),
   ]) {
     await check(`no accessibility violations in ${colorScheme} theme on /${path}`, async () => {
-      const page = await openPage({ consent: null, colorScheme, reducedMotion: "reduce", path });
+      const page = await openPage({ colorScheme, reducedMotion: "reduce", path });
       await page.evaluate(() => document.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-in")));
       await page.addScriptTag({ content: axeSource });
       const violations = await page.evaluate(async () =>

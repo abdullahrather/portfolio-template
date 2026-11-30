@@ -11,7 +11,6 @@ import CaseStudy from "./components/CaseStudy";
 import Footer from "./components/Footer";
 import CommandPalette from "./components/CommandPalette";
 import Toaster from "./components/Toaster";
-import ConsentBanner from "./components/ConsentBanner";
 import { useSectionTracking } from "./lib/analytics";
 import { useTranslation } from "./lib/i18n";
 import { RouteContext } from "./lib/route";
@@ -77,7 +76,6 @@ function App({ route = HOME }) {
       <Footer />
       <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
       <Toaster />
-      <ConsentBanner />
     </RouteContext>
   );
 }

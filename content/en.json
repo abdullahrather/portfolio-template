@@ -496,7 +496,8 @@
       "rights": "All rights reserved.",
       "top": "Back to top",
       "built": "Designed & built with React, Vite and Tailwind CSS.",
-      "local": "Germany"
+      "local": "Germany",
+      "privacy": "Privacy Policy"
     },
     "cmd": {
       "open": "Open command menu",
@@ -523,14 +524,6 @@
     "meta": {
       "title": "Robin Hartmann — Backend Developer · PHP & Laravel",
       "description": "Backend developer in Leipzig, Germany, building booking systems, internal dashboards and APIs with PHP, Laravel, Symfony and PostgreSQL."
-    },
-    "consent": {
-      "title": "This site uses cookies",
-      "text": "I use Google Analytics to understand how visitors find and use this site, so I can keep improving it. You can change your choice anytime under Cookie settings.",
-      "accept": "Accept",
-      "decline": "Decline",
-      "privacy": "Privacy Policy",
-      "settings": "Cookie settings"
     },
     "study": {
       "eyebrow": "Case study",
