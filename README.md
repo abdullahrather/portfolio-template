@@ -104,6 +104,8 @@ Some parts switch themselves off when left empty:
 | `portraitAvif` | Only `portrait` is used |
 | The EmailJS secrets | The contact form shows a notice, and visitors use your email instead |
 
+The demo privacy page in `public/privacy/index.html` says the site uses no analytics. When you set `umamiWebsiteId`, describe Umami there: it sets no cookies, loads from `cloud.umami.is` and reports visits to `gateway.umami.is`. `npm run check:content` fails until the page mentions Umami.
+
 ### Projects
 
 Each project needs an entry in `facts.json` and text in both language files, matched by `id`.
