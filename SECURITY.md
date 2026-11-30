@@ -19,7 +19,7 @@ Useful reports include:
 - a way to run script on the site, or to change what a visitor sees
 - a secret committed to the repository
 - a vulnerable dependency that ends up in what visitors download
-- Google Analytics loading before a visitor agrees to it
+- the site setting a cookie or sending personal data for statistics
 
 ## What isn't covered
 
@@ -30,7 +30,7 @@ The site uses services I don't run. Problems in them belong with their owners:
 | GitHub Pages | Hosting, TLS and response headers | GitHub |
 | EmailJS | Sending the contact form | EmailJS |
 | Google reCAPTCHA | Protecting the contact form | Google |
-| Google Analytics | Visitor statistics, only after consent | Google |
+| Umami | Visitor statistics, without cookies | Umami |
 
 The EmailJS public key and the reCAPTCHA site key appear in the site's code by design. Both are
 meant to be public, and neither can send email or pass a check on its own.

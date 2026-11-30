@@ -8,7 +8,7 @@
   "timezoneLabel": "CET / CEST",
   "careerStart": "2019-03-01",
   "github": "",
-  "analyticsId": "",
+  "umamiWebsiteId": "",
   "portrait": "/images/portrait.svg",
   "socialImage": "/images/social.png",
   "shortDescription": "Backend developer building booking systems, internal dashboards and the APIs behind them with PHP, Laravel and PostgreSQL.",

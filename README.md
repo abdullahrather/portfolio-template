@@ -39,7 +39,7 @@ Around these:
 - **Two languages and two themes,** following the visitor's browser and system until they pick.
 - **Plain HTML first:** every page is rendered to HTML when the site is built, so it shows before JavaScript loads, search engines can read it, and it works with JavaScript off.
 - **Accessible:** keyboard support, reduced motion, and automated accessibility checks on every change.
-- **Privacy-friendly:** no analytics unless you add an ID, and then only after the visitor agrees.
+- **Privacy-friendly:** no analytics unless you add an ID, and then [Umami](https://umami.is), which sets no cookies and stores nothing that identifies a visitor, so there is no cookie banner.
 
 ## Make it yours
 
@@ -93,16 +93,18 @@ For your own domain, set `url` in `site.json` to it, enter the domain under **Se
 | `stats` | The three figures in the About section after years of experience. Their labels are in the language files |
 | `stack` | The technologies in the moving band under the hero |
 | `github` | Your GitHub user, for the activity section |
-| `analyticsId` | A Google Analytics ID |
+| `umamiWebsiteId` | The website ID from your Umami Cloud account (the `data-website-id` in its tracking code) |
 
 Some parts switch themselves off when left empty:
 
 | Left empty | Result |
 |---|---|
-| `analyticsId` | No analytics, no cookie banner, and no "Cookie settings" link |
+| `umamiWebsiteId` | No analytics |
 | `github` | No GitHub activity section |
 | `portraitAvif` | Only `portrait` is used |
 | The EmailJS secrets | The contact form shows a notice, and visitors use your email instead |
+
+The demo privacy page in `public/privacy/index.html` says the site uses no analytics. When you set `umamiWebsiteId`, describe Umami there: it sets no cookies, loads from `cloud.umami.is` and reports visits to `gateway.umami.is`. `npm run check:content` fails until the page mentions Umami.
 
 ### Projects
 
@@ -156,7 +158,7 @@ If you'd rather not have your content in a public repository, as I do:
 | Styles | Tailwind CSS 4, with the colours and fonts as tokens in `src/index.css` |
 | Fonts | Geist, Geist Mono and Instrument Serif, served from the site itself |
 | Contact form | EmailJS and Google reCAPTCHA, loaded only when someone starts typing |
-| Statistics | Google Analytics, optional and only after consent |
+| Statistics | Umami, optional and cookieless |
 | Hosting | GitHub Pages, deployed by GitHub Actions |
 | Quality | ESLint, Prettier, Playwright and axe |
 
@@ -200,7 +202,7 @@ Every pull request runs these against the demo content. The deploy runs the cont
 | Content | Both languages have the same text, and every fact, picture and case study lines up | `npm run check:content` |
 | Build | Builds the site and renders every page | `npm run build` |
 | Dependency audit | Fails on a high or critical vulnerability | `npm audit --audit-level=high` |
-| Smoke and accessibility | Opens the built site in a browser: pages without JavaScript, filters, the command menu, both languages, phone width, cookie consent when analytics are on, and axe in both themes | `npm run build && npm run test:smoke` |
+| Smoke and accessibility | Opens the built site in a browser: pages without JavaScript, filters, the command menu, both languages, phone width, analytics loading only with an ID and never with a cookie banner, and axe in both themes | `npm run build && npm run test:smoke` |
 | Workflow lint | Checks the GitHub Actions files | CI only |
 
 ## Releases

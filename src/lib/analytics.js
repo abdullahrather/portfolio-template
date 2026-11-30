@@ -1,78 +1,24 @@
 import { useEffect } from "react";
 import { SITE } from "./site";
 
-// The Google Analytics ID, from site.json. Left empty, the site loads no analytics and asks
-// no consent: there is no banner and no "Cookie settings" link.
-export const GA_ID = SITE.analyticsId;
-export const ANALYTICS_ON = Boolean(GA_ID);
-const CONSENT_KEY = "analytics-consent";
-export const CONSENT_OPEN_EVENT = "app:open-consent";
+// The Umami website ID, from site.json. Umami counts visits without cookies and without
+// storing anything that identifies a visitor, so there is nothing to ask and no banner.
+// Left empty, the site loads no analytics.
+const UMAMI_ID = SITE.umamiWebsiteId;
+const UMAMI_SCRIPT = "https://cloud.umami.is/script.js";
 
-let started = false;
-
-export const getConsent = () => {
-  try {
-    return localStorage.getItem(CONSENT_KEY);
-  } catch {
-    return null;
-  }
-};
-
-const hasConsent = () => getConsent() === "granted";
-
-/** Loads Google Analytics. Nothing is requested from Google until this runs. */
+/** Loads Umami, which then counts the page view. Nothing is requested without an ID. */
 export const startAnalytics = () => {
-  if (!ANALYTICS_ON) return;
-  window[`ga-disable-${GA_ID}`] = false;
-  if (started) return;
-  started = true;
-
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function gtag() {
-    window.dataLayer.push(arguments);
-  };
-  window.gtag("consent", "default", {
-    analytics_storage: "granted",
-    ad_storage: "denied",
-    ad_user_data: "denied",
-    ad_personalization: "denied",
-  });
-  window.gtag("js", new Date());
-  window.gtag("config", GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
-
+  if (!UMAMI_ID || document.querySelector(`script[src="${UMAMI_SCRIPT}"]`)) return;
   const script = document.createElement("script");
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+  script.defer = true;
+  script.src = UMAMI_SCRIPT;
+  script.dataset.websiteId = UMAMI_ID;
   document.head.appendChild(script);
 };
 
-const stopAnalytics = () => {
-  window[`ga-disable-${GA_ID}`] = true;
-  const domain = window.location.hostname.replace(/^www\./, "");
-  document.cookie.split(";").forEach((cookie) => {
-    const name = cookie.split("=")[0].trim();
-    if (!name.startsWith("_ga")) return;
-    const expired = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
-    document.cookie = expired;
-    document.cookie = `${expired}; domain=.${domain}`;
-  });
-};
-
-export const setConsent = (value) => {
-  try {
-    localStorage.setItem(CONSENT_KEY, value);
-  } catch {
-    // Without storage the choice lasts for this page view only.
-  }
-  if (value === "granted") startAnalytics();
-  else stopAnalytics();
-};
-
-export const openConsentSettings = () => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT));
-
 export function trackEvent(eventName, params = {}) {
-  if (!hasConsent() || typeof window.gtag !== "function") return;
-  window.gtag("event", eventName, { site_language: document.documentElement.lang, ...params });
+  window.umami?.track(eventName, { site_language: document.documentElement.lang, ...params });
 }
 
 export function trackLink(href, label = "", category = "link") {
@@ -92,7 +38,7 @@ export const useSectionTracking = (ids) => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach(({ isIntersecting, target }) => {
-          if (!isIntersecting || seen.has(target.id) || !hasConsent()) return;
+          if (!isIntersecting || seen.has(target.id)) return;
           seen.add(target.id);
           trackEvent("section_view", { section: target.id });
         });

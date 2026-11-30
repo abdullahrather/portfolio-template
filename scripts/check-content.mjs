@@ -122,6 +122,14 @@ for (const file of ["site.webmanifest", "privacy/index.html"]) {
   if (!published(`/${file}`)) errors.push(`Missing file: public/${file}`);
 }
 
+// Turning on statistics changes what the privacy page has to say.
+const privacy = published("/privacy/index.html")
+  ? fs.readFileSync(path.join(publicDir, "privacy/index.html"), "utf8")
+  : "";
+if (site.umamiWebsiteId && !/umami/i.test(privacy)) {
+  errors.push("site.json: umamiWebsiteId is set, so public/privacy/index.html must describe Umami");
+}
+
 if (errors.length) {
   console.error(errors.join("\n"));
   console.error(`\n${errors.length} content problem(s) found.`);
