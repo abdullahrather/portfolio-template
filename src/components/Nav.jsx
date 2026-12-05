@@ -102,10 +102,26 @@ const Nav = ({ onOpenCommand }) => {
             className="group flex items-center gap-2.5 rounded-full pr-2"
             onClick={() => setMenuOpen(false)}
           >
-            <span className="grid size-9 place-items-center rounded-full bg-fg font-mono text-xs font-semibold tracking-tight text-bg transition-transform duration-500 ease-out-expo group-hover:rotate-[-8deg]">
-              {SITE.initials}
+            {SITE.logo ? (
+              // The logo carries the name, as the name beside it is hidden on small screens.
+              <img
+                src={SITE.logo}
+                alt={NAME}
+                width="36"
+                height="36"
+                className="size-9 transition-transform duration-500 ease-out-expo group-hover:rotate-[-8deg]"
+              />
+            ) : (
+              <span className="grid size-9 place-items-center rounded-full bg-fg font-mono text-xs font-semibold tracking-tight text-bg transition-transform duration-500 ease-out-expo group-hover:rotate-[-8deg]">
+                {SITE.initials}
+              </span>
+            )}
+            <span
+              aria-hidden={SITE.logo ? "true" : undefined}
+              className="hidden text-sm font-medium tracking-tight sm:block"
+            >
+              {NAME}
             </span>
-            <span className="hidden text-sm font-medium tracking-tight sm:block">{NAME}</span>
           </a>
 
           <ul ref={linksRef} className="relative hidden items-center gap-0.5 md:flex">

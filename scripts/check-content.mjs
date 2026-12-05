@@ -111,6 +111,7 @@ try {
   errors.push(`site.json: unknown timezone: ${site.timezone}`);
 }
 for (const file of [
+  site.logo,
   site.portrait,
   site.portraitAvif,
   site.socialImage,

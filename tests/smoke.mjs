@@ -75,6 +75,22 @@ try {
     assert.equal(await page.locator("#projects article").count(), Math.min(7, facts.projects.length));
   });
 
+  await check(site.logo ? "the navigation shows the logo" : "the navigation shows the initials", async () => {
+    const page = await openPage();
+    const logo = page.locator(`header img[src="${site.logo}"]`);
+    if (site.logo) {
+      assert.equal(await logo.count(), 1);
+      assert.ok(await logo.evaluate((img) => img.complete && img.naturalWidth > 0), "The logo didn't load");
+      // The home link is named once, on a phone too, where the name beside the logo is hidden.
+      for (const options of [{}, phone]) {
+        const named = (await openPage(options)).locator("header").getByRole("link", { name: site.name, exact: true });
+        assert.equal(await named.count(), 1, `The home link isn't named "${site.name}" once`);
+      }
+    } else {
+      assert.equal(await page.locator("header a").first().locator("span").first().innerText(), site.initials);
+    }
+  });
+
   await check("sections, experience and projects render", async () => {
     const page = await openPage();
     for (const id of ["about", "experience", "expertise", "projects", "contact"]) {
