@@ -75,6 +75,17 @@ try {
     assert.equal(await page.locator("#projects article").count(), Math.min(7, facts.projects.length));
   });
 
+  await check(site.logo ? "the navigation shows the logo" : "the navigation shows the initials", async () => {
+    const page = await openPage();
+    const logo = page.locator(`header img[src="${site.logo}"]`);
+    if (site.logo) {
+      assert.equal(await logo.count(), 1);
+      assert.ok(await logo.evaluate((img) => img.complete && img.naturalWidth > 0), "The logo didn't load");
+    } else {
+      assert.equal(await page.locator("header a").first().locator("span").first().innerText(), site.initials);
+    }
+  });
+
   await check("sections, experience and projects render", async () => {
     const page = await openPage();
     for (const id of ["about", "experience", "expertise", "projects", "contact"]) {

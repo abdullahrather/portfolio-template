@@ -81,6 +81,7 @@ For your own domain, set `url` in `site.json` to it, enter the domain under **Se
 | Setting | What it does |
 |---|---|
 | `name`, `initials` | Shown in the navigation, footer, page titles and metadata |
+| `logo` | Your logo, such as `/images/logo.svg`, shown in the navigation in place of the initials |
 | `url` | The site's address, without a trailing slash. Used for links, the sitemap and `robots.txt` |
 | `email`, `location` | Shown in the contact section, and used by the contact form |
 | `timezone`, `timezoneLabel` | Your local time in the About section and footer, such as `Europe/Berlin` and `CET / CEST` |
@@ -102,6 +103,7 @@ Some parts switch themselves off when left empty:
 | `umamiWebsiteId` | No analytics |
 | `github` | No GitHub activity section |
 | `portraitAvif` | Only `portrait` is used |
+| `logo` | The navigation shows your initials in a circle |
 | The EmailJS secrets | The contact form shows a notice, and visitors use your email instead |
 
 The demo privacy page in `public/privacy/index.html` says the site uses no analytics. When you set `umamiWebsiteId`, describe Umami there: it sets no cookies, loads from `cloud.umami.is` and reports visits to `gateway.umami.is`. `npm run check:content` fails until the page mentions Umami.
