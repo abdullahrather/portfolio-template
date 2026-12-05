@@ -81,6 +81,11 @@ try {
     if (site.logo) {
       assert.equal(await logo.count(), 1);
       assert.ok(await logo.evaluate((img) => img.complete && img.naturalWidth > 0), "The logo didn't load");
+      // The home link is named once, on a phone too, where the name beside the logo is hidden.
+      for (const options of [{}, phone]) {
+        const named = (await openPage(options)).locator("header").getByRole("link", { name: site.name, exact: true });
+        assert.equal(await named.count(), 1, `The home link isn't named "${site.name}" once`);
+      }
     } else {
       assert.equal(await page.locator("header a").first().locator("span").first().innerText(), site.initials);
     }

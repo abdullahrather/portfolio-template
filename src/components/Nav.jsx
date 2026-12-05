@@ -103,9 +103,10 @@ const Nav = ({ onOpenCommand }) => {
             onClick={() => setMenuOpen(false)}
           >
             {SITE.logo ? (
+              // The logo carries the name, as the name beside it is hidden on small screens.
               <img
                 src={SITE.logo}
-                alt=""
+                alt={NAME}
                 width="36"
                 height="36"
                 className="size-9 transition-transform duration-500 ease-out-expo group-hover:rotate-[-8deg]"
@@ -115,7 +116,12 @@ const Nav = ({ onOpenCommand }) => {
                 {SITE.initials}
               </span>
             )}
-            <span className="hidden text-sm font-medium tracking-tight sm:block">{NAME}</span>
+            <span
+              aria-hidden={SITE.logo ? "true" : undefined}
+              className="hidden text-sm font-medium tracking-tight sm:block"
+            >
+              {NAME}
+            </span>
           </a>
 
           <ul ref={linksRef} className="relative hidden items-center gap-0.5 md:flex">
