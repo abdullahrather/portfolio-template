@@ -196,7 +196,8 @@ const Hero = () => {
             </p>
 
             <div
-              className="enter mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
+              // Above the showcase, which comes later and would cover the résumé menu.
+              className="enter relative z-10 mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
               style={delay(280)}
             >
               <a href="#projects" className="btn btn-primary group">
