@@ -3,8 +3,9 @@ import SectionHeader from "./SectionHeader";
 import { Icon } from "./Icons";
 import { useExperienceYears } from "../lib/experience";
 import { useTranslation } from "../lib/i18n";
-import { spotlight, useClock, useCountUp, useReveal } from "../lib/hooks";
-import { SITE, TIMEZONE } from "../lib/site";
+import activity from "@content/activity.json";
+import { spotlight, useClock, useReveal } from "../lib/hooks";
+import { SITE, SOCIALS, TIMEZONE } from "../lib/site";
 
 const label = "font-mono text-xs uppercase tracking-[0.2em] text-subtle";
 
@@ -22,15 +23,53 @@ const Tile = ({ className = "", delay = 0, children }) => {
   );
 };
 
-const Stat = ({ value, label: text }) => {
-  const [ref, current] = useCountUp(value);
+const GITHUB = SOCIALS.find((s) => s.id === "github")?.url ?? `https://github.com/${SITE.github}`;
+
+// GitHub's colours for an achievement's tier.
+const TIERS = {
+  bronze: "bg-[#f9bd87] text-[#4a2a0f]",
+  silver: "bg-[#d0d7de] text-[#24292f]",
+  gold: "bg-[#f9d76d] text-[#4a3700]",
+};
+
+/** The GitHub achievements saved by the deploy, each badge with its tier. */
+const Achievements = ({ t }) => {
+  const list = activity.achievements ?? [];
+  if (list.length === 0) return null;
   return (
-    <div ref={ref} className="flex flex-col-reverse gap-1.5">
-      <dt className="text-xs leading-snug text-muted">{text}</dt>
-      <dd className="text-3xl font-semibold tracking-tighter tabular-nums sm:text-4xl">
-        {current}
-        <span className="text-accent">+</span>
-      </dd>
+    <div className="border-t border-line pt-6">
+      <a
+        href={`${GITHUB}?tab=achievements`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`group inline-flex items-center gap-1.5 transition-colors hover:text-fg ${label}`}
+      >
+        {t("ui.about.achievements")}
+        <Icon
+          name="arrowUpRight"
+          className="size-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+        />
+      </a>
+      <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+        {list.map((a) => (
+          <li key={a.name} className="flex items-center gap-3">
+            <span className="relative shrink-0">
+              <img src={a.image} alt="" width="48" height="48" loading="lazy" className="size-12" />
+              {a.tier && (
+                <span
+                  className={`absolute -bottom-1 -right-1.5 rounded-full px-1.5 text-[0.65rem] font-semibold leading-4 ${TIERS[a.level] ?? TIERS.gold}`}
+                >
+                  {a.tier}
+                </span>
+              )}
+            </span>
+            <span className="text-sm leading-snug">
+              {a.name}
+              {a.tier && <span className="sr-only"> ({a.tier})</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 };
@@ -40,13 +79,6 @@ const About = () => {
   const years = useExperienceYears();
   const time = useClock(TIMEZONE, lang === "de" ? "de-DE" : "en-GB");
   const current = useMemo(() => (t("workExperience.entries") || [])[0], [t]);
-
-  const stats = [
-    { value: years, label: t("skills.stats.years_experience") },
-    { value: SITE.stats[0], label: t("skills.stats.enterprise_integrations") },
-    { value: SITE.stats[1], label: t("skills.stats.production_deployments") },
-    { value: SITE.stats[2], label: t("skills.stats.core_technologies") },
-  ];
 
   return (
     <section id="about" className="section" aria-labelledby="about-title">
@@ -68,11 +100,7 @@ const About = () => {
               </p>
               <p className="mt-5 leading-relaxed text-muted">{t("skills.intro.paragraph2")}</p>
             </div>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-6 border-t border-line pt-6 sm:grid-cols-4">
-              {stats.map((s) => (
-                <Stat key={s.label} {...s} />
-              ))}
-            </dl>
+            <Achievements t={t} />
           </Tile>
 
           <div className="flex flex-col gap-4 lg:col-span-2">

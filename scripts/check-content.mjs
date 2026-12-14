@@ -104,7 +104,6 @@ for (const entry of facts.experience) {
 // Site settings: the address, the files they point to, and the parts the code relies on.
 if (!/^https:\/\/[^/]+$/.test(site.url)) errors.push(`site.json: url must look like https://example.com: ${site.url}`);
 if (!/^\d{4}-\d{2}-\d{2}$/.test(site.careerStart)) errors.push(`site.json: bad careerStart: ${site.careerStart}`);
-if (site.stats?.length !== 3) errors.push("site.json: stats needs three numbers");
 try {
   new Intl.DateTimeFormat("en", { timeZone: site.timezone });
 } catch {
