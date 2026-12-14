@@ -37,7 +37,12 @@ const withGridTransition = (grid, update) => {
   });
 };
 
-const matchesFilter = (p, id) => (id === "all" ? true : id === "public" ? !isPrivateRepo(p.github) : p.category === id);
+const matchesFilter = (p, id) => {
+  if (id === "all") return true;
+  if (id === "public") return !isPrivateRepo(p.github);
+  if (id === "studies") return Boolean(p.caseStudy);
+  return p.category === id;
+};
 
 const ProjectCard = ({ project, index, onOpen, featured = false }) => {
   const { t } = useTranslation();

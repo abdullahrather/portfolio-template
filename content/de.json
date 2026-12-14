@@ -161,6 +161,10 @@
         "name": "Alle Projekte"
       },
       {
+        "id": "studies",
+        "name": "Fallstudien"
+      },
+      {
         "id": "public",
         "name": "Öffentliche Repos"
       },

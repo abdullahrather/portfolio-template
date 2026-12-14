@@ -161,6 +161,10 @@
         "name": "All Projects"
       },
       {
+        "id": "studies",
+        "name": "Case Studies"
+      },
+      {
         "id": "public",
         "name": "Public Repos"
       },
