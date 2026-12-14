@@ -1,8 +1,15 @@
 # Portfolio template
 
-[![Deploy](https://github.com/abdullahrather/portfolio-template/actions/workflows/deploy.yml/badge.svg)](https://github.com/abdullahrather/portfolio-template/actions/workflows/deploy.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![CI](https://github.com/abdullahrather/portfolio-template/actions/workflows/ci.yml/badge.svg)](https://github.com/abdullahrather/portfolio-template/actions/workflows/ci.yml)
+[![Deploy](https://img.shields.io/github/actions/workflow/status/abdullahrather/portfolio-template/deploy.yml?branch=main&label=Deploy)](https://github.com/abdullahrather/portfolio-template/actions/workflows/deploy.yml)
 [![Release](https://img.shields.io/github/v/release/abdullahrather/portfolio-template)](https://github.com/abdullahrather/portfolio-template/releases)
+[![License: MIT](https://img.shields.io/github/license/abdullahrather/portfolio-template)](./LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/abdullahrather/portfolio-template)](https://github.com/abdullahrather/portfolio-template/commits/main)
+
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+[![Use this template](https://img.shields.io/badge/Use_this_template-2ea44f?logo=github)](https://github.com/abdullahrather/portfolio-template/generate)
 
 A personal portfolio site for developers: who you are, where you've worked, what you've built, and a case-study page for each larger project. English and German, light and dark, fast, and free to host on GitHub Pages.
 
