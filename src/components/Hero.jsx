@@ -113,17 +113,14 @@ const side =
   "absolute top-[16%] w-[44%] opacity-70 transition-all duration-700 ease-out-expo hover:z-20 hover:-translate-y-2 hover:rotate-0 hover:opacity-100 focus-visible:z-20 focus-visible:opacity-100 sm:w-[38%]";
 
 /**
- * Up to three case studies as a fan of windows under the buttons: the last one in front, the
- * others behind it, the second on the left and the first on the right.
+ * Up to three case studies as a fan of windows under the buttons: the first one in front, the
+ * others behind it, the second on the left and the third on the right.
  */
 const Showcase = () => {
   const { t } = useTranslation();
   const studies = (t("projects.items") || []).filter((p) => p.caseStudy).slice(0, 3);
-  const front = studies.at(-1);
+  const [front, left, right = null] = studies;
   if (!front) return null;
-  const behind = studies.slice(0, -1);
-  const left = behind.at(-1);
-  const right = behind.length > 1 ? behind[0] : null;
 
   const window = (project, className, sizes, eager) => (
     <a

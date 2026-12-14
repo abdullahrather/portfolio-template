@@ -112,7 +112,7 @@ The demo privacy page in `public/privacy/index.html` says the site uses no analy
 Each project needs an entry in `facts.json` and text in both language files, matched by `id`.
 
 - **The picture** is either `shot`, a screenshot saved as `name.webp` (1200px wide) and `name-640.webp` (640px wide), both 16:10, or `cover`, one of the drawn schematics: `platform`, `records`, `form`, `kanban`, `chart`, `auth`, `site` or `convert`.
-- **A case study** needs `caseStudy: true` and a `screens` list in `facts.json`, and a `study` block in both language files with a caption per screenshot. The first three case studies also appear in the hero.
+- **A case study** needs `caseStudy: true` and a `screens` list in `facts.json`, and a `study` block in both language files with a caption per screenshot. The first three case studies also appear in the hero, the first one in front; list your biggest project first.
 - **A GitHub link** marks a project as public; `#` marks it as private.
 
 ### Contact form
