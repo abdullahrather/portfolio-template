@@ -151,7 +151,10 @@ try {
       const last = studies.at(-1);
       const home = await openPage();
       await home.evaluate(() => document.getElementById("projects").scrollIntoView({ behavior: "instant" }));
-      await home.getByRole("link", { name: `${en.ui.study.read}: ${last.title}` }).click();
+      // The last case study can sit past the first few projects, behind "View all".
+      const card = home.getByRole("link", { name: `${en.ui.study.read}: ${last.title}` });
+      if (!(await card.count())) await home.getByRole("button", { name: en.projects.toggle.view_all }).click();
+      await card.click();
       await home.waitForURL(new RegExp(`/${studyPath(last)}$`));
       assert.equal(plain(await home.locator("h1").innerText()), plain(last.title));
       // The last case study leads on to the first.
