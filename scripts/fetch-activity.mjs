@@ -1,14 +1,14 @@
 // Refreshes activity.json in the content folder from GitHub, for the GitHub user named in
 // site.json: the contribution calendar for the last 12 months and for every year with
 // contributions (the same numbers as the user's GitHub profile), and each recently active public
-// repository's latest release and latest commit. The deploy workflow runs this before each build.
-// Nothing is fetched in the visitor's browser.
+// repository's latest release and latest commit, and the user's GitHub achievements with their
+// badges. The deploy workflow runs this before each build. Nothing is fetched in the visitor's browser.
 //
 // The calendar comes from GitHub's GraphQL API, which needs a token: the deploy passes its own
 // GITHUB_TOKEN. If GitHub can't be reached, the file is left as it is and the build carries on.
 import fs from "node:fs";
 import path from "node:path";
-import { contentDir, readContent } from "./content.mjs";
+import { contentDir, publicDir, readContent } from "./content.mjs";
 
 const USER = readContent("site.json").github;
 const LIST_LENGTH = 5;
@@ -113,6 +113,46 @@ const lists = async () => {
   return { releases: releases.sort(newest).slice(0, LIST_LENGTH), commits: commits.sort(newest).slice(0, LIST_LENGTH) };
 };
 
+/**
+ * The achievements on the user's GitHub profile, with each badge saved in the public folder.
+ * GitHub has no API for them, so they're read from the public profile page.
+ */
+const achievements = async () => {
+  const response = await fetch(`https://github.com/${USER}?tab=achievements`, {
+    headers: { "User-Agent": "portfolio-build" },
+  });
+  if (!response.ok) throw new Error(`${response.status} for the achievements page`);
+  const html = await response.text();
+  const found = new Map();
+  // Each badge is an <img alt="Achievement: Name">, followed by its tier ("x2" to "x4") when it has one.
+  const parts = html.split('alt="Achievement: ');
+  for (let i = 1; i < parts.length; i++) {
+    const name = parts[i].slice(0, parts[i].indexOf('"'));
+    if (found.has(name)) continue;
+    const tag = parts[i - 1].slice(parts[i - 1].lastIndexOf("<img"));
+    const src = tag.match(/src="([^"]+)"/)?.[1] ?? parts[i].match(/^[^>]*src="([^"]+)"/)?.[1];
+    if (!src?.startsWith("https://github.githubassets.com/")) continue;
+    const tier = parts[i].match(/achievement-tier-label--(\w+)[^>]*>(x\d+)</);
+    found.set(name, { name, src, tier: tier?.[2] ?? null, level: tier?.[1] ?? null });
+  }
+  if (found.size === 0) throw new Error("no achievements found on the page");
+
+  const dir = path.join(publicDir, "images", "achievements");
+  fs.mkdirSync(dir, { recursive: true });
+  const list = [];
+  for (const { name, src, tier, level } of found.values()) {
+    const slug = name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    const image = await fetch(src);
+    if (!image.ok) throw new Error(`${image.status} for the ${name} badge`);
+    fs.writeFileSync(path.join(dir, `${slug}.png`), Buffer.from(await image.arrayBuffer()));
+    list.push({ name, tier, level, image: `/images/achievements/${slug}.png` });
+  }
+  return list;
+};
+
 const collect = async () => {
   // The last 12 months, as on a GitHub profile, which also lists the years with contributions.
   const recent = await calendar("recent");
@@ -130,8 +170,17 @@ if (!USER) {
   process.exit(0);
 }
 
+const saved = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+
 try {
   const activity = await collect();
+  try {
+    activity.achievements = await achievements();
+  } catch (error) {
+    // The page is HTML meant for people, so a change on GitHub's side mustn't stop the deploy.
+    console.warn(`activity: kept the saved achievements (${error.message})`);
+    activity.achievements = saved.achievements ?? [];
+  }
   // One line per calendar keeps the file short; it's written by this script, not by hand.
   const json = JSON.stringify(activity, null, 2).replace(
     /\[\s+([\d,\s]+?)\s+\]/g,
@@ -140,7 +189,7 @@ try {
   fs.writeFileSync(file, `${json}\n`);
   const [recent, ...years] = activity.calendars;
   console.log(
-    `activity: ${recent.total} contributions in the last 12 months, ${years.length} years, ${activity.releases.length} releases listed`,
+    `activity: ${recent.total} contributions in the last 12 months, ${years.length} years, ${activity.releases.length} releases listed, ${activity.achievements.length} achievements`,
   );
 } catch (error) {
   console.warn(`activity: kept the saved copy (${error.message})`);

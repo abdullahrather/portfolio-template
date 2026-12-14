@@ -19,12 +19,6 @@
     }
   },
   "skills": {
-    "stats": {
-      "years_experience": "Jahre Erfahrung",
-      "enterprise_integrations": "Enterprise-Integrationen",
-      "production_deployments": "Produktions-Deployments",
-      "core_technologies": "Kerntechnologien"
-    },
     "headings": {
       "experience_snapshot": "Erfahrungsüberblick"
     },
@@ -453,6 +447,7 @@
       "now": "Aktuell bei"
     },
     "about": {
+      "achievements": "GitHub-Erfolge",
       "eyebrow": "Über mich",
       "heading_a": "Ich entwickle die Werkzeuge,",
       "heading_em": "auf die sich Menschen verlassen",

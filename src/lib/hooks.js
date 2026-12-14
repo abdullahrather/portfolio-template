@@ -70,48 +70,6 @@ export const useActiveSection = (ids) => {
   return active;
 };
 
-/**
- * Animates a number from 0 to `target` once the element is visible.
- * Renders the final value first (pre-rendered HTML / no-JS), and only resets to 0
- * on the client when the element is still off-screen.
- */
-export const useCountUp = (target, duration = 1400) => {
-  const ref = useRef(null);
-  const [value, setValue] = useState(target);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return undefined;
-    setValue(target);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    if (node.getBoundingClientRect().top < window.innerHeight) return undefined;
-    setValue(0);
-
-    let frame;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        const start = performance.now();
-        const tick = (now) => {
-          const p = Math.min(1, (now - start) / duration);
-          setValue(Math.round(target * (1 - Math.pow(1 - p, 4))));
-          if (p < 1) frame = requestAnimationFrame(tick);
-        };
-        frame = requestAnimationFrame(tick);
-      },
-      { threshold: 0.5 },
-    );
-    observer.observe(node);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [target, duration]);
-
-  return [ref, value];
-};
-
 // The page is pre-rendered at build time. Date-dependent output starts from the build
 // timestamp so the first client render matches the static HTML, then moves to "now".
 // Calendar maths (durations, years) uses UTC fields throughout so the server and every

@@ -19,12 +19,6 @@
     }
   },
   "skills": {
-    "stats": {
-      "years_experience": "Years Experience",
-      "enterprise_integrations": "Enterprise Integrations",
-      "production_deployments": "Production Deployments",
-      "core_technologies": "Core Technologies"
-    },
     "headings": {
       "experience_snapshot": "Experience Snapshot"
     },
@@ -453,6 +447,7 @@
       "now": "Currently at"
     },
     "about": {
+      "achievements": "GitHub achievements",
       "eyebrow": "About",
       "heading_a": "Building the tools",
       "heading_em": "people rely on",

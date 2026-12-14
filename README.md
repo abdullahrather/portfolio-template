@@ -91,9 +91,8 @@ For your own domain, set `url` in `site.json` to it, enter the domain under **Se
 | `shortDescription`, `person` | The description and details for search engines |
 | `socials` | Your profiles. `id` can be `github`, `linkedin` or `xing`, which have icons |
 | `resume` | Your resume file per language. Without a German one, the English one is used |
-| `stats` | The three figures in the About section after years of experience. Their labels are in the language files |
 | `stack` | The technologies in the moving band under the hero |
-| `github` | Your GitHub user, for the activity section |
+| `github` | Your GitHub user, for the activity section and the achievements in the About section |
 | `umamiWebsiteId` | The website ID from your Umami Cloud account (the `data-website-id` in its tracking code) |
 
 Some parts switch themselves off when left empty:
@@ -101,7 +100,7 @@ Some parts switch themselves off when left empty:
 | Left empty | Result |
 |---|---|
 | `umamiWebsiteId` | No analytics |
-| `github` | No GitHub activity section |
+| `github` | No GitHub activity section and no achievements |
 | `portraitAvif` | Only `portrait` is used |
 | `logo` | The navigation shows your initials in a circle |
 | The EmailJS secrets | The contact form shows a notice, and visitors use your email instead |
@@ -148,7 +147,7 @@ If you'd rather not have your content in a public repository, as I do:
 - **Every page is plain HTML first.** The build renders the home page and each case study to its own HTML file, with the styles inside it. React then takes over for the interactive parts.
 - **Content is separate from code.** The code names no one. The page header, sitemap and `robots.txt` are all written from the content folder.
 - **Project pictures share one style.** Each project is a window on the same backdrop: a real screenshot, or a schematic drawn in the theme's colours.
-- **GitHub activity is saved, not fetched live.** The deploy reads GitHub's public API and saves the result, so a visitor's browser never contacts GitHub.
+- **GitHub activity is saved, not fetched live.** The deploy reads GitHub's public API and saves the result, so a visitor's browser never contacts GitHub. Achievements have no API, so the deploy reads them from the public profile page and saves each badge with the site; if GitHub changes that page, the last saved ones stay.
 - **Moving between pages is animated by the browser,** in browsers that support View Transitions. Others load the page normally.
 - **No animation library.** All motion is CSS, and it's turned off for visitors who ask their system to reduce motion.
 
