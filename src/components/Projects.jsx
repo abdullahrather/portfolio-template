@@ -37,7 +37,12 @@ const withGridTransition = (grid, update) => {
   });
 };
 
-const matchesFilter = (p, id) => (id === "all" ? true : id === "public" ? !isPrivateRepo(p.github) : p.category === id);
+const matchesFilter = (p, id) => {
+  if (id === "all") return true;
+  if (id === "public") return !isPrivateRepo(p.github);
+  if (id === "studies") return Boolean(p.caseStudy);
+  return p.category === id;
+};
 
 const ProjectCard = ({ project, index, onOpen, featured = false }) => {
   const { t } = useTranslation();
@@ -248,7 +253,10 @@ const Projects = () => {
   const [selectedId, setSelectedId] = useState(null);
 
   const projects = useMemo(() => t("projects.items") || [], [t]);
-  const filters = t("projects.filters") || [];
+  // A filter that matches no project, such as Case Studies on a site without any, isn't shown.
+  const filters = (t("projects.filters") || []).filter(
+    (f) => f.id === "all" || projects.some((p) => matchesFilter(p, f.id)),
+  );
   // Looked up by id so an open dialog follows a language change.
   const selected = projects.find((p) => p.id === selectedId) ?? null;
 

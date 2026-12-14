@@ -195,6 +195,12 @@ try {
     await page.waitForTimeout(700);
     const publicCount = facts.projects.filter((p) => isPublic(p.github)).length;
     assert.equal(await page.locator("#projects article").count(), Math.min(6, publicCount));
+    const studiesFilter = en.projects.filters.find((f) => f.id === "studies")?.name;
+    if (studiesFilter) {
+      await page.locator("button[aria-pressed]", { hasText: studiesFilter }).click();
+      await page.waitForTimeout(700);
+      assert.equal(await page.locator("#projects article").count(), Math.min(6, studies.length));
+    }
   });
 
   await check("command menu navigates", async () => {
