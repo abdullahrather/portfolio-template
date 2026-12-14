@@ -159,6 +159,24 @@ try {
       await home.waitForURL(new RegExp(`/${studyPath(first)}$`));
       assert.equal(await home.locator("main figure").count(), first.screens.length);
     });
+
+    const shown = studies.find((study) => study.screens.length > 1);
+    if (shown) {
+      await check("screenshots open in a viewer on the page", async () => {
+        const page = await openPage({ path: studyPath(shown) });
+        const url = page.url();
+        await page.locator("main figure a").first().click();
+        const viewer = page.locator("dialog[open]");
+        assert.equal(await viewer.count(), 1);
+        assert.equal(await viewer.locator("img").getAttribute("src"), shown.screens[0]);
+        await page.keyboard.press("ArrowRight");
+        assert.equal(await viewer.locator("img").getAttribute("src"), shown.screens[1]);
+        await page.keyboard.press("Escape");
+        assert.equal(await page.locator("dialog[open]").count(), 0);
+        assert.equal(page.url(), url, "stays on the page");
+        assert.equal(page.context().pages().length, 1, "no new tab");
+      });
+    }
   }
 
   await check("project filters and details work", async () => {

@@ -532,6 +532,8 @@
       "built": "What I built",
       "hard": "The hard parts",
       "screens": "Screens",
+      "previous_screen": "Previous screen",
+      "next_screen": "Next screen",
       "stack": "Stack",
       "next": "Next case study",
       "cta_title": "Want to talk about a project like this?",

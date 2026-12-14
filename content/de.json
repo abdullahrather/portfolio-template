@@ -532,6 +532,8 @@
       "built": "Was ich entwickelt habe",
       "hard": "Die schwierigen Teile",
       "screens": "Ansichten",
+      "previous_screen": "Vorherige Ansicht",
+      "next_screen": "Nächste Ansicht",
       "stack": "Stack",
       "next": "Nächste Fallstudie",
       "cta_title": "Möchten Sie über ein ähnliches Projekt sprechen?",

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import Cover, { Window } from "./Cover";
 import { Icon } from "./Icons";
 import { trackEvent } from "../lib/analytics";
@@ -22,12 +23,89 @@ const Block = ({ index, title, children }) => {
   );
 };
 
+/** The screenshots full size, one at a time, over the page: closes with the button, Esc or a click outside. */
+const ScreenViewer = ({ screens, captions, index, onIndex }) => {
+  const { t } = useTranslation();
+  const ref = useRef(null);
+  const open = index !== null;
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (open && dialog && !dialog.open) dialog.showModal();
+  }, [open]);
+
+  if (!open) return null;
+  const count = screens.length;
+  const go = (step) => onIndex((index + step + count) % count);
+  const arrow =
+    "grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition hover:bg-white/20";
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={() => onIndex(null)}
+      onClick={(e) => e.target === ref.current && ref.current.close()}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") go(1);
+        if (e.key === "ArrowLeft") go(-1);
+      }}
+      aria-label={captions[index]}
+      className="m-auto max-h-none max-w-none bg-transparent p-0 text-white backdrop:bg-black/85"
+    >
+      <div
+        className="flex w-[min(96vw,75rem)] flex-col items-center gap-4"
+        onClick={(e) => e.target === e.currentTarget && ref.current.close()}
+      >
+        <div className="flex w-full justify-end">
+          <button
+            type="button"
+            onClick={() => ref.current.close()}
+            className={arrow}
+            aria-label={t("projects.modal.close")}
+            autoFocus
+          >
+            <Icon name="x" className="size-5" />
+          </button>
+        </div>
+        <img
+          src={screens[index]}
+          alt={captions[index]}
+          width="1200"
+          height="750"
+          className="max-h-[78dvh] w-auto max-w-full rounded-2xl shadow-2xl"
+        />
+        <div className="flex w-full items-center justify-between gap-4">
+          {count > 1 ? (
+            <button type="button" onClick={() => go(-1)} className={arrow} aria-label={t("ui.study.previous_screen")}>
+              <Icon name="arrowRight" className="size-5 rotate-180" />
+            </button>
+          ) : (
+            <span />
+          )}
+          <p className="text-center text-sm leading-snug text-white/80">
+            {captions[index]}
+            {count > 1 && <span className="ml-2 font-mono text-xs text-white/50">{`${index + 1} / ${count}`}</span>}
+          </p>
+          {count > 1 ? (
+            <button type="button" onClick={() => go(1)} className={arrow} aria-label={t("ui.study.next_screen")}>
+              <Icon name="arrowRight" className="size-5" />
+            </button>
+          ) : (
+            <span />
+          )}
+        </div>
+      </div>
+    </dialog>
+  );
+};
+
 const CaseStudy = ({ project }) => {
   const { t } = useTranslation();
   const { study } = project;
   const isPrivate = isPrivateRepo(project.github);
   const studies = (t("projects.items") || []).filter((p) => p.caseStudy);
   const next = studies[(studies.findIndex((p) => p.id === project.id) + 1) % studies.length];
+  const [viewing, setViewing] = useState(null);
   // Numbered in the order shown; a project without screenshots has one part fewer.
   let part = 0;
 
@@ -173,11 +251,16 @@ const CaseStudy = ({ project }) => {
                 {project.screens.map((src, i) => (
                   <li key={src}>
                     <figure>
-                      {/* Opens the full-size picture: the page shows it small. */}
+                      {/* Opens the full-size picture over the page; a new tab with Ctrl, ⌘ or without JavaScript. */}
                       <a
                         href={src}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={(e) => {
+                          if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+                          e.preventDefault();
+                          setViewing(i);
+                        }}
                         className="block transition-transform duration-500 ease-out-expo hover:-translate-y-1"
                       >
                         <Window className="shadow-xl">
@@ -199,6 +282,7 @@ const CaseStudy = ({ project }) => {
                   </li>
                 ))}
               </ul>
+              <ScreenViewer screens={project.screens} captions={study.screens} index={viewing} onIndex={setViewing} />
             </Block>
           )}
         </div>
