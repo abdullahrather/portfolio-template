@@ -7,6 +7,7 @@ export const NAME = site.name;
 export const EMAIL = site.email;
 export const TIMEZONE = site.timezone;
 export const SOCIALS = site.socials;
+export const SPONSOR = site.sponsor;
 export const STACK = site.stack;
 
 export const SECTIONS = [

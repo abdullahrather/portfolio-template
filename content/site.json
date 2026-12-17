@@ -33,6 +33,7 @@
       "handle": "in/your-name"
     }
   ],
+  "sponsor": "https://github.com/sponsors/your-username",
   "resume": {
     "en": {
       "href": "/assets/resume.pdf",

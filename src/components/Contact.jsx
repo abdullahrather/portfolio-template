@@ -5,7 +5,7 @@ import { trackEvent } from "../lib/analytics";
 import { useTranslation } from "../lib/i18n";
 import { spotlight, useCopy, useMagnetic, useReveal } from "../lib/hooks";
 import { useTheme } from "../lib/theme";
-import { EMAIL, SITE, SOCIALS, TIMEZONE } from "../lib/site";
+import { EMAIL, SITE, SOCIALS, SPONSOR, TIMEZONE } from "../lib/site";
 
 const USER_ID = import.meta.env.VITE_EMAILJS_USER_ID || "";
 const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || "";
@@ -254,6 +254,29 @@ const Contact = () => {
                 </li>
               ))}
             </ul>
+
+            {SPONSOR && (
+              <a
+                href={SPONSOR}
+                target="_blank"
+                rel="noopener noreferrer"
+                onPointerMove={spotlight}
+                className="card spotlight sponsor group flex items-center gap-4 p-6"
+                onClick={() => trackEvent("contact_link_sponsor")}
+              >
+                <span className="sponsor-heart grid size-10 shrink-0 place-items-center rounded-full">
+                  <Icon name="heart" className="size-5" />
+                </span>
+                <span className="flex-1">
+                  <span className="block text-sm font-medium">{t("ui.sponsor.title")}</span>
+                  <span className="mt-0.5 block text-sm text-muted">{t("ui.sponsor.text")}</span>
+                </span>
+                <Icon
+                  name="arrowUpRight"
+                  className="size-4 shrink-0 text-subtle transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg"
+                />
+              </a>
+            )}
 
             <dl className="card grid gap-4 p-6 text-sm">
               {contactInfo.map((info) => (

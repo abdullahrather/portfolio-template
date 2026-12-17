@@ -6,7 +6,7 @@ import { useTheme } from "../lib/theme";
 import { useCopy } from "../lib/hooks";
 import { studyPath } from "../lib/route";
 import { toast } from "../lib/toast";
-import { EMAIL, SECTIONS, SOCIALS, getResume } from "../lib/site";
+import { EMAIL, SECTIONS, SOCIALS, SPONSOR, getResume } from "../lib/site";
 
 const SECTION_ICONS = {
   about: "sparkle",
@@ -123,7 +123,10 @@ const CommandPalette = ({ open, onOpenChange }) => {
       },
       {
         label: t("ui.cmd.links"),
-        items: SOCIALS.map((s) => ({ id: s.id, label: s.name, icon: s.id, hint: s.handle, run: visit(s.url) })),
+        items: [
+          ...SOCIALS.map((s) => ({ id: s.id, label: s.name, icon: s.id, hint: s.handle, run: visit(s.url) })),
+          ...(SPONSOR ? [{ id: "sponsor", label: t("ui.sponsor.short"), icon: "heart", run: visit(SPONSOR) }] : []),
+        ],
       },
     ];
   }, [t, lang, setLang, toggleTheme, copy]);

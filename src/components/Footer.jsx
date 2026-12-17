@@ -2,7 +2,7 @@ import { Icon } from "./Icons";
 import { useTranslation } from "../lib/i18n";
 import { useClock, useNow } from "../lib/hooks";
 import { useSectionHref } from "../lib/route";
-import { EMAIL, NAME, SECTIONS, SITE, SOCIALS, TIMEZONE } from "../lib/site";
+import { EMAIL, NAME, SECTIONS, SITE, SOCIALS, SPONSOR, TIMEZONE } from "../lib/site";
 
 const Footer = () => {
   const { t, lang } = useTranslation();
@@ -49,6 +49,19 @@ const Footer = () => {
                   </a>
                 </li>
               ))}
+              {SPONSOR && (
+                <li>
+                  <a
+                    href={SPONSOR}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-1.5 text-muted transition-colors hover:text-fg"
+                  >
+                    <Icon name="heart" className="sponsor-heart-icon size-3.5" />
+                    {t("ui.sponsor.short")}
+                  </a>
+                </li>
+              )}
             </ul>
             <div className="col-span-2 space-y-1 sm:col-span-1">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-subtle">{t("ui.footer.local")}</p>
