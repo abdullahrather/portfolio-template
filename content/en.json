@@ -491,6 +491,11 @@
       "recaptcha_hint": "Verification loads when you start typing.",
       "incomplete": "Please fill in your name, subject and message."
     },
+    "sponsor": {
+      "title": "Sponsor my open-source work",
+      "text": "My projects are free and open source. Sponsoring helps me keep building them.",
+      "short": "Sponsor"
+    },
     "footer": {
       "rights": "All rights reserved.",
       "top": "Back to top",

@@ -102,6 +102,16 @@ try {
     assert.equal(await page.locator("#about li.chip").count(), skills, "skills are listed");
   });
 
+  await check(site.sponsor ? "the sponsor link shows" : "no sponsor link without a sponsor page", async () => {
+    const page = await openPage();
+    const links = page.locator(`#contact a[href="${site.sponsor}"], footer a[href="${site.sponsor}"]`);
+    assert.equal(await links.count(), site.sponsor ? 2 : 0);
+    if (site.sponsor) {
+      assert.equal(await links.first().getAttribute("target"), "_blank");
+      assert.ok((await links.first().innerText()).includes(en.ui.sponsor.title));
+    }
+  });
+
   if (activityOn) {
     await check("GitHub activity shows the saved data without asking GitHub", async () => {
       const page = await openPage();

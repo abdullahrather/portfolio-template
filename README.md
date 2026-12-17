@@ -97,6 +97,7 @@ For your own domain, set `url` in `site.json` to it, enter the domain under **Se
 | `socialImage` | The 1200 × 630 picture shown when the site is shared |
 | `shortDescription`, `person` | The description and details for search engines |
 | `socials` | Your profiles. `id` can be `github`, `linkedin` or `xing`, which have icons |
+| `sponsor` | Your sponsor page, such as `https://github.com/sponsors/your-username`, linked from the contact section, footer and command menu |
 | `resume` | Your resume file per language. Without a German one, the English one is used |
 | `stack` | The technologies in the moving band under the hero |
 | `github` | Your GitHub user, for the activity section and the achievements in the About section |
@@ -110,6 +111,7 @@ Some parts switch themselves off when left empty:
 | `github` | No GitHub activity section and no achievements |
 | `portraitAvif` | Only `portrait` is used |
 | `logo` | The navigation shows your initials in a circle |
+| `sponsor` | No sponsor link |
 | The EmailJS secrets | The contact form shows a notice, and visitors use your email instead |
 
 The demo privacy page in `public/privacy/index.html` says the site uses no analytics. When you set `umamiWebsiteId`, describe Umami there: it sets no cookies, loads from `cloud.umami.is` and reports visits to `gateway.umami.is`. `npm run check:content` fails until the page mentions Umami.

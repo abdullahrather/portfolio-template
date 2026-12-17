@@ -491,6 +491,11 @@
       "recaptcha_hint": "Die Verifizierung wird geladen, sobald Sie mit der Eingabe beginnen.",
       "incomplete": "Bitte geben Sie Ihren Namen, den Betreff und Ihre Nachricht ein."
     },
+    "sponsor": {
+      "title": "Meine Open-Source-Arbeit unterstützen",
+      "text": "Meine Projekte sind frei und quelloffen. Ein Sponsoring hilft mir, sie weiterzuentwickeln.",
+      "short": "Sponsern"
+    },
     "footer": {
       "rights": "Alle Rechte vorbehalten.",
       "top": "Nach oben",
