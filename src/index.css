@@ -497,7 +497,19 @@ html:active-view-transition-type(page)::view-transition-new(root) {
   --tilt-max: 5deg;
   transform: perspective(1100px) rotateX(calc(var(--py, 0) * -2 * var(--tilt-max)))
     rotateY(calc(var(--px, 0) * 2 * var(--tilt-max)));
-  transition: transform 0.7s var(--ease-out-expo);
+  transition:
+    transform 0.7s var(--ease-out-expo),
+    border-color 0.3s;
+}
+/* A card can be both: keep the reveal's fade, slide and blur, with their stagger */
+.reveal.tilt {
+  transition:
+    opacity 0.8s var(--ease-out-expo),
+    translate 0.8s var(--ease-out-expo),
+    filter 0.8s var(--ease-out-expo),
+    border-color 0.3s,
+    transform 0.7s var(--ease-out-expo);
+  transition-delay: var(--delay, 0ms), var(--delay, 0ms), var(--delay, 0ms), 0ms, 0ms;
 }
 
 /* Send button: a fill grows while sending, then the button turns green with a check */

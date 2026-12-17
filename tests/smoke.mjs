@@ -294,6 +294,17 @@ try {
     });
   }
 
+  await check("tilting cards keep their reveal and hover transitions", async () => {
+    const page = await openPage();
+    const property = await page
+      .locator(".project-card.reveal")
+      .first()
+      .evaluate((el) => getComputedStyle(el).transitionProperty);
+    for (const name of ["opacity", "translate", "filter", "border-color", "transform"]) {
+      assert.ok(property.split(", ").includes(name), `${name} in ${property}`);
+    }
+  });
+
   await check("the German headline fits a phone screen", async () => {
     const page = await openPage({ locale: "de-DE", ...phone });
     await page.waitForFunction((text) => document.querySelector("h1").innerText.includes(text), de.ui.hero.headline_a);
