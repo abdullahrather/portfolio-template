@@ -3,7 +3,7 @@ import SectionHeader from "./SectionHeader";
 import { ContentIcon, Icon } from "./Icons";
 import { trackEvent } from "../lib/analytics";
 import { useTranslation } from "../lib/i18n";
-import { spotlight, useCopy, useReveal } from "../lib/hooks";
+import { spotlight, useCopy, useMagnetic, useReveal } from "../lib/hooks";
 import { useTheme } from "../lib/theme";
 import { EMAIL, SITE, SOCIALS, TIMEZONE } from "../lib/site";
 
@@ -98,6 +98,14 @@ const Contact = () => {
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState("");
+  // The send button shows the result for a moment before it's ready for another message.
+  const [justSent, setJustSent] = useState(false);
+  const magnetic = useMagnetic();
+  useEffect(() => {
+    if (!justSent) return undefined;
+    const timer = window.setTimeout(() => setJustSent(false), 2500);
+    return () => window.clearTimeout(timer);
+  }, [justSent]);
   const [recaptchaToken, setRecaptchaToken] = useState(null);
   const [engaged, setEngaged] = useState(false);
   const [recaptchaFailed, setRecaptchaFailed] = useState(false);
@@ -168,6 +176,7 @@ const Contact = () => {
       // The auto-reply is linked to this template in EmailJS, which sends it after this one.
       await emailjs.send(SERVICE_ID, TEMPLATE_NOTIFY_ID, templateParams, options);
       setStatus("success");
+      setJustSent(true);
       setFormData(EMPTY_FORM);
       trackEvent("contact_submit_success", { method: "emailjs" });
     } catch (error) {
@@ -374,21 +383,31 @@ const Contact = () => {
             </div>
 
             <button
+              ref={magnetic}
               type="submit"
               disabled={isSubmitting || !IS_FORM_ENABLED}
-              className="btn btn-primary mt-auto w-full py-3.5 sm:w-auto sm:self-start"
+              aria-busy={isSubmitting}
+              className={`btn btn-primary magnetic relative mt-auto w-full overflow-hidden py-3.5 sm:w-auto sm:self-start ${
+                isSubmitting ? "disabled:opacity-100" : ""
+              } ${justSent ? "btn-sent" : ""}`}
             >
-              {isSubmitting ? (
-                <>
-                  <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                  {t("contact.form.submitting")}
-                </>
-              ) : (
-                <>
-                  {t("contact.form.submit")}
-                  <Icon name="send" className="size-4" />
-                </>
-              )}
+              {/* Grows while the message is on its way, fills and turns green once it's sent */}
+              <span aria-hidden="true" className={`btn-fill absolute inset-0 ${justSent ? "bg-ok" : "bg-accent/45"}`} />
+              <span className="magnetic-label relative">
+                {isSubmitting ? (
+                  t("contact.form.submitting")
+                ) : justSent ? (
+                  <>
+                    <Icon name="check" className="size-4" />
+                    {t("contact.status.success_title")}
+                  </>
+                ) : (
+                  <>
+                    {t("contact.form.submit")}
+                    <Icon name="send" className="size-4" />
+                  </>
+                )}
+              </span>
             </button>
           </form>
         </div>

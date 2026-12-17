@@ -5,7 +5,7 @@ import SectionHeader from "./SectionHeader";
 import { Icon } from "./Icons";
 import { trackEvent } from "../lib/analytics";
 import { useTranslation } from "../lib/i18n";
-import { spotlight, useReveal } from "../lib/hooks";
+import { spotlight, tilt, untilt, useReveal } from "../lib/hooks";
 import { studyPath } from "../lib/route";
 import { isPrivateRepo } from "../lib/site";
 
@@ -59,9 +59,13 @@ const ProjectCard = ({ project, index, onOpen, featured = false }) => {
   return (
     <article
       ref={reveal}
-      onPointerMove={spotlight}
+      onPointerMove={(event) => {
+        spotlight(event);
+        tilt(event);
+      }}
+      onPointerLeave={untilt}
       style={{ "--delay": `${(index % 3) * 70}ms`, "--vt": `project-${project.id}` }}
-      className={`project-card card spotlight group flex flex-col overflow-hidden p-2 transition-colors duration-300 hover:border-line-strong ${
+      className={`project-card card spotlight group tilt flex flex-col overflow-hidden p-2 transition-colors duration-300 hover:border-line-strong ${featured ? "[--tilt-max:2deg]" : "[--tilt-max:4deg]"} ${
         featured ? "sm:col-span-2 lg:col-span-3 lg:flex-row" : ""
       }`}
     >
