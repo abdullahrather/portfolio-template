@@ -14,8 +14,26 @@ const ThemeToggle = () => {
   const { t } = useTranslation();
   const { isDark, toggleTheme } = useTheme();
   return (
-    <button type="button" onClick={toggleTheme} className="icon-btn" aria-label={t("ui.theme")} title={t("ui.theme")}>
-      <Icon name={isDark ? "sun" : "moon"} className="size-4.5" />
+    <button
+      type="button"
+      onClick={toggleTheme}
+      className="icon-btn relative overflow-hidden"
+      aria-label={t("ui.theme")}
+      title={t("ui.theme")}
+    >
+      {/* The two icons trade places with a turn and a small spring */}
+      <Icon
+        name="sun"
+        className={`absolute size-4.5 transition-[rotate,scale,opacity] duration-500 ease-spring ${
+          isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-50 opacity-0"
+        }`}
+      />
+      <Icon
+        name="moon"
+        className={`absolute size-4.5 transition-[rotate,scale,opacity] duration-500 ease-spring ${
+          isDark ? "rotate-90 scale-50 opacity-0" : "rotate-0 scale-100 opacity-100"
+        }`}
+      />
     </button>
   );
 };

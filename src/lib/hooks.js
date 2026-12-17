@@ -43,6 +43,51 @@ export const spotlight = (event) => {
   el.style.setProperty("--my", `${event.clientY - rect.top}px`);
 };
 
+/** Pointer effects only run for a mouse or trackpad, and never when motion is reduced. */
+const pointerMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches;
+
+/**
+ * Ref callback for a magnetic button: it leans a few pixels toward the pointer and its
+ * .magnetic-label leans further (see .magnetic in index.css), then springs back on leave.
+ */
+export const useMagnetic = () =>
+  useCallback((node) => {
+    if (!node || !pointerMotion()) return undefined;
+    const move = (event) => {
+      const rect = node.getBoundingClientRect();
+      // -1 to 1 from the button's centre, so wide and narrow buttons move alike.
+      node.style.setProperty("--mx-n", ((event.clientX - rect.left) / rect.width) * 2 - 1);
+      node.style.setProperty("--my-n", ((event.clientY - rect.top) / rect.height) * 2 - 1);
+    };
+    const leave = () => {
+      node.style.removeProperty("--mx-n");
+      node.style.removeProperty("--my-n");
+    };
+    node.addEventListener("pointermove", move);
+    node.addEventListener("pointerleave", leave);
+    return () => {
+      node.removeEventListener("pointermove", move);
+      node.removeEventListener("pointerleave", leave);
+    };
+  }, []);
+
+/** Pointer handler that feeds .tilt: where the pointer is, from -0.5 to 0.5 on each axis. */
+export const tilt = (event) => {
+  if (!pointerMotion()) return;
+  const el = event.currentTarget;
+  const rect = el.getBoundingClientRect();
+  el.style.setProperty("--px", ((event.clientX - rect.left) / rect.width - 0.5).toFixed(3));
+  el.style.setProperty("--py", ((event.clientY - rect.top) / rect.height - 0.5).toFixed(3));
+};
+
+/** Pointer-leave handler: .tilt settles back flat. */
+export const untilt = (event) => {
+  event.currentTarget.style.removeProperty("--px");
+  event.currentTarget.style.removeProperty("--py");
+};
+
 /** Returns the id of the section currently nearest the top of the viewport. */
 export const useActiveSection = (ids) => {
   const [active, setActive] = useState("");

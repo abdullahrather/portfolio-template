@@ -3,6 +3,7 @@ import { Screen, Window } from "./Cover";
 import { Icon } from "./Icons";
 import { trackEvent } from "../lib/analytics";
 import { useExperienceYears } from "../lib/experience";
+import { tilt, untilt, useMagnetic } from "../lib/hooks";
 import { useTranslation } from "../lib/i18n";
 import { studyPath } from "../lib/route";
 import { SITE, SOCIALS, STACK, getResume } from "../lib/site";
@@ -110,11 +111,12 @@ const Portrait = () => {
 };
 
 const side =
-  "absolute top-[16%] w-[44%] opacity-70 transition-all duration-700 ease-out-expo hover:z-20 hover:-translate-y-2 hover:rotate-0 hover:opacity-100 focus-visible:z-20 focus-visible:opacity-100 sm:w-[38%]";
+  "absolute top-[16%] w-[44%] opacity-70 transition-all duration-700 ease-out-expo hover:z-20 hover:-translate-y-2 hover:rotate-0 hover:opacity-100 focus-visible:z-20 focus-visible:opacity-100 group-hover/showcase:opacity-90 sm:w-[38%]";
 
 /**
  * Up to three case studies as a fan of windows under the buttons: the first one in front, the
- * others behind it, the second on the left and the third on the right.
+ * others behind it, the second on the left and the third on the right. With a mouse, the fan
+ * opens while the pointer is over it and the front window leans toward the pointer.
  */
 const Showcase = () => {
   const { t } = useTranslation();
@@ -136,14 +138,26 @@ const Showcase = () => {
 
   return (
     <div
-      className="enter relative mx-auto mt-14 max-w-4xl px-5 mask-[linear-gradient(to_bottom,#000_55%,transparent)] sm:mt-20"
+      className="enter group/showcase relative mx-auto mt-14 max-w-4xl px-5 mask-[linear-gradient(to_bottom,#000_55%,transparent)] sm:mt-20"
       style={delay(360)}
+      onPointerMove={tilt}
+      onPointerLeave={untilt}
     >
-      {left && window(left, `${side} left-5 -rotate-3`, "(min-width: 896px) 325px, 40vw")}
-      {right && window(right, `${side} right-5 rotate-3`, "(min-width: 896px) 325px, 40vw")}
+      {left &&
+        window(
+          left,
+          `${side} left-5 -rotate-3 group-hover/showcase:-translate-x-4 group-hover/showcase:-rotate-6`,
+          "(min-width: 896px) 325px, 40vw",
+        )}
+      {right &&
+        window(
+          right,
+          `${side} right-5 rotate-3 group-hover/showcase:translate-x-4 group-hover/showcase:rotate-6`,
+          "(min-width: 896px) 325px, 40vw",
+        )}
       {window(
         front,
-        "relative z-10 mx-auto w-[68%] transition-transform duration-700 ease-out-expo hover:-translate-y-2 sm:w-[54%]",
+        "tilt relative z-10 mx-auto w-[68%] [--tilt-max:6deg] sm:w-[54%]",
         "(min-width: 896px) 460px, 62vw",
         true,
       )}
@@ -154,6 +168,7 @@ const Showcase = () => {
 const Hero = () => {
   const { t } = useTranslation();
   const years = useExperienceYears();
+  const magnetic = useMagnetic();
 
   return (
     <section id="top" className="relative overflow-hidden pb-16 pt-32 sm:pt-40 lg:pb-24">
@@ -197,12 +212,14 @@ const Hero = () => {
               className="enter relative z-10 mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
               style={delay(280)}
             >
-              <a href="#projects" className="btn btn-primary group">
-                {t("ui.hero.cta_work")}
-                <Icon
-                  name="arrowRight"
-                  className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
-                />
+              <a ref={magnetic} href="#projects" className="btn btn-primary magnetic group">
+                <span className="magnetic-label">
+                  {t("ui.hero.cta_work")}
+                  <Icon
+                    name="arrowRight"
+                    className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                  />
+                </span>
               </a>
               <ResumeMenu />
               <div className="ml-1 flex items-center gap-1">

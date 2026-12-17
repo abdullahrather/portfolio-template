@@ -257,6 +257,54 @@ try {
     });
   }
 
+  // Magnetic buttons and tilting cards follow a mouse, and stay put for touch and reduced motion.
+  const pointerMotion = async (options) => {
+    const page = await openPage(options);
+    const button = page.locator("#top a.magnetic");
+    const card = page.locator(".project-card").first();
+    await button.scrollIntoViewIfNeeded();
+    const box = await button.boundingBox();
+    // Inside the rounded shape: its corners don't count as over the button.
+    await page.mouse.move(box.x + box.width - 12, box.y + box.height / 2);
+    const magnet = await button.evaluate((el) => el.style.getPropertyValue("--mx-n"));
+    await card.scrollIntoViewIfNeeded();
+    const cardBox = await card.boundingBox();
+    await page.mouse.move(cardBox.x + cardBox.width * 0.05, cardBox.y + cardBox.height / 2);
+    const lean = await card.evaluate((el) => el.style.getPropertyValue("--px"));
+    return { page, button, card, magnet, lean };
+  };
+
+  await check("magnetic buttons and tilting cards follow a mouse", async () => {
+    const { page, button, card, magnet, lean } = await pointerMotion();
+    assert.ok(Number(magnet) > 0.8, `button leans right: ${magnet}`);
+    assert.ok(Number(lean) < -0.4, `card leans left: ${lean}`);
+    await page.mouse.move(0, 0);
+    assert.equal(await card.evaluate((el) => el.style.getPropertyValue("--px")), "");
+    assert.equal(await button.evaluate((el) => el.style.getPropertyValue("--mx-n")), "");
+  });
+
+  for (const [name, options] of [
+    ["touch screens", phone],
+    ["reduced motion", { reducedMotion: "reduce" }],
+  ]) {
+    await check(`magnetic buttons and tilting cards stay still for ${name}`, async () => {
+      const { magnet, lean } = await pointerMotion(options);
+      assert.equal(magnet, "");
+      assert.equal(lean, "");
+    });
+  }
+
+  await check("tilting cards keep their reveal and hover transitions", async () => {
+    const page = await openPage();
+    const property = await page
+      .locator(".project-card.reveal")
+      .first()
+      .evaluate((el) => getComputedStyle(el).transitionProperty);
+    for (const name of ["opacity", "translate", "filter", "border-color", "transform"]) {
+      assert.ok(property.split(", ").includes(name), `${name} in ${property}`);
+    }
+  });
+
   await check("the German headline fits a phone screen", async () => {
     const page = await openPage({ locale: "de-DE", ...phone });
     await page.waitForFunction((text) => document.querySelector("h1").innerText.includes(text), de.ui.hero.headline_a);
