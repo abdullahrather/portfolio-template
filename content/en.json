@@ -4,10 +4,7 @@
     "summary": "I build booking systems, internal dashboards and the APIs behind them, with PHP, Laravel, Symfony and PostgreSQL. {years}+ years of turning slow manual processes into software people rely on every day.",
     "buttons": {
       "projects": "Projects",
-      "experience": "Experience",
-      "resume": "Resume",
-      "view_resume": "View Resume",
-      "download_resume": "Download Resume"
+      "experience": "Experience"
     },
     "modal": {
       "profiles": {
@@ -491,6 +488,16 @@
       "recaptcha_hint": "Verification loads when you start typing.",
       "incomplete": "Please fill in your name, subject and message."
     },
+    "resume": {
+      "request": "Request resume",
+      "heading": "Request my resume",
+      "text": "Leave your name and email, and I'll reply with my resume. The form sends me both, together with a short request.",
+      "write_message": "Write a message instead",
+      "subject": "Resume request",
+      "message": "Please send me your resume.",
+      "incomplete": "Please fill in your name and email.",
+      "submit": "Send request"
+    },
     "sponsor": {
       "title": "Sponsor my open-source work",
       "text": "My projects are free and open source. Sponsoring helps me keep building them.",
@@ -512,8 +519,6 @@
       "links": "Links",
       "theme": "Toggle light / dark theme",
       "lang": "Auf Deutsch wechseln",
-      "resume": "Download resume",
-      "view_resume": "View resume",
       "copy": "Copy email address",
       "hint_select": "select",
       "hint_nav": "navigate",

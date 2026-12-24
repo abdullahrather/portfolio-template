@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import { Screen, Window } from "./Cover";
 import { Icon } from "./Icons";
 import { trackEvent } from "../lib/analytics";
@@ -6,81 +5,9 @@ import { useExperienceYears } from "../lib/experience";
 import { tilt, untilt, useMagnetic } from "../lib/hooks";
 import { useTranslation } from "../lib/i18n";
 import { studyPath } from "../lib/route";
-import { SITE, SOCIALS, STACK, getResume } from "../lib/site";
+import { SITE, SOCIALS, STACK, RESUME_REQUEST } from "../lib/site";
 
 const delay = (ms) => ({ "--delay": `${ms}ms` });
-
-const ResumeMenu = () => {
-  const { t, lang } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  const resume = getResume(lang);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const onPointer = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  const item =
-    "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted transition-colors hover:bg-fg/5 hover:text-fg";
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        className="btn btn-ghost"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <Icon name="file" />
-        {t("hero.buttons.resume")}
-        <Icon name="chevronDown" className={`size-3.5 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
-      </button>
-      <div
-        role="menu"
-        className={`absolute left-0 top-full z-30 mt-2 w-56 origin-top-left rounded-2xl border border-line bg-card-solid/95 p-1.5 shadow-2xl backdrop-blur-xl transition-all duration-300 ease-out-expo ${
-          open ? "visible scale-100 opacity-100" : "invisible scale-95 opacity-0"
-        }`}
-      >
-        <a
-          role="menuitem"
-          href={resume.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={item}
-          onClick={() => {
-            trackEvent("resume_view");
-            setOpen(false);
-          }}
-        >
-          <Icon name="arrowUpRight" />
-          {t("hero.buttons.view_resume")}
-        </a>
-        <a
-          role="menuitem"
-          href={resume.href}
-          download={resume.fileName}
-          className={item}
-          onClick={() => {
-            trackEvent("resume_download");
-            setOpen(false);
-          }}
-        >
-          <Icon name="download" />
-          {t("hero.buttons.download_resume")}
-        </a>
-      </div>
-    </div>
-  );
-};
 
 const Portrait = () => {
   const { t } = useTranslation();
@@ -208,8 +135,7 @@ const Hero = () => {
             </p>
 
             <div
-              // Above the showcase, which comes later and would cover the résumé menu.
-              className="enter relative z-10 mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
+              className="enter mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
               style={delay(280)}
             >
               <a ref={magnetic} href="#projects" className="btn btn-primary magnetic group">
@@ -221,7 +147,14 @@ const Hero = () => {
                   />
                 </span>
               </a>
-              <ResumeMenu />
+              <a
+                href={`#${RESUME_REQUEST}`}
+                className="btn btn-ghost"
+                onClick={() => trackEvent("resume_request_open")}
+              >
+                <Icon name="file" />
+                {t("ui.resume.request")}
+              </a>
               <div className="ml-1 flex items-center gap-1">
                 {SOCIALS.map((s) => (
                   <a

@@ -4,10 +4,7 @@
     "summary": "Ich entwickle Buchungssysteme, interne Dashboards und die APIs dahinter, mit PHP, Laravel, Symfony und PostgreSQL. {years}+ Jahre, in denen ich langsame manuelle Abläufe in Software verwandelt habe, auf die sich Menschen täglich verlassen.",
     "buttons": {
       "projects": "Projekte",
-      "experience": "Erfahrung",
-      "resume": "Lebenslauf",
-      "view_resume": "Lebenslauf ansehen",
-      "download_resume": "Lebenslauf herunterladen"
+      "experience": "Erfahrung"
     },
     "modal": {
       "profiles": {
@@ -491,6 +488,16 @@
       "recaptcha_hint": "Die Verifizierung wird geladen, sobald Sie mit der Eingabe beginnen.",
       "incomplete": "Bitte geben Sie Ihren Namen, den Betreff und Ihre Nachricht ein."
     },
+    "resume": {
+      "request": "Lebenslauf anfordern",
+      "heading": "Meinen Lebenslauf anfordern",
+      "text": "Geben Sie Ihren Namen und Ihre E-Mail-Adresse an, dann antworte ich mit meinem Lebenslauf. Das Formular sendet mir beides zusammen mit einer kurzen Anfrage.",
+      "write_message": "Stattdessen eine Nachricht schreiben",
+      "subject": "Anfrage: Lebenslauf",
+      "message": "Bitte senden Sie mir Ihren Lebenslauf.",
+      "incomplete": "Bitte geben Sie Ihren Namen und Ihre E-Mail-Adresse ein.",
+      "submit": "Anfrage senden"
+    },
     "sponsor": {
       "title": "Meine Open-Source-Arbeit unterstützen",
       "text": "Meine Projekte sind frei und quelloffen. Ein Sponsoring hilft mir, sie weiterzuentwickeln.",
@@ -512,8 +519,6 @@
       "links": "Links",
       "theme": "Helles / dunkles Design umschalten",
       "lang": "Switch to English",
-      "resume": "Lebenslauf herunterladen",
-      "view_resume": "Lebenslauf ansehen",
       "copy": "E-Mail-Adresse kopieren",
       "hint_select": "auswählen",
       "hint_nav": "navigieren",
