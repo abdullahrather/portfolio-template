@@ -491,7 +491,7 @@
     "resume": {
       "request": "Request resume",
       "heading": "Request my resume",
-      "text": "Leave your name and email, and I'll reply with my resume. The form sends me both, together with a short request.",
+      "text": "Leave your name and email, and I'll send you my resume.",
       "write_message": "Write a message instead",
       "subject": "Resume request",
       "message": "Please send me your resume.",
