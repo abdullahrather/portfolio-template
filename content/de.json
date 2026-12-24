@@ -491,7 +491,7 @@
     "resume": {
       "request": "Lebenslauf anfordern",
       "heading": "Meinen Lebenslauf anfordern",
-      "text": "Geben Sie Ihren Namen und Ihre E-Mail-Adresse an, dann antworte ich mit meinem Lebenslauf. Das Formular sendet mir beides zusammen mit einer kurzen Anfrage.",
+      "text": "Geben Sie Ihren Namen und Ihre E-Mail-Adresse an, dann sende ich Ihnen meinen Lebenslauf.",
       "write_message": "Stattdessen eine Nachricht schreiben",
       "subject": "Anfrage: Lebenslauf",
       "message": "Bitte senden Sie mir Ihren Lebenslauf.",
