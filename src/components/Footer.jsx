@@ -17,12 +17,14 @@ const Footer = () => {
           <div className="max-w-sm">
             <p className="text-lg font-semibold tracking-tight">{NAME}</p>
             <p className="mt-2 text-sm text-muted">{t("hero.role")}</p>
-            <a
-              href={`mailto:${EMAIL}`}
-              className="mt-6 inline-block text-sm text-fg underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-accent"
-            >
-              {EMAIL}
-            </a>
+            {EMAIL && (
+              <a
+                href={`mailto:${EMAIL}`}
+                className="mt-6 inline-block text-sm text-fg underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-accent"
+              >
+                {EMAIL}
+              </a>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-12 text-sm sm:grid-cols-3">

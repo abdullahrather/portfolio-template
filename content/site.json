@@ -34,12 +34,6 @@
     }
   ],
   "sponsor": "https://github.com/sponsors/your-username",
-  "resume": {
-    "en": {
-      "href": "/assets/resume.pdf",
-      "fileName": "Robin_Hartmann_Resume.pdf"
-    }
-  },
   "stack": [
     "PHP",
     "Laravel",

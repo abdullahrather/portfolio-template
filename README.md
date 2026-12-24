@@ -31,18 +31,18 @@ My own site, [abdullahrather.com](https://abdullahrather.com), runs on this repo
 
 | Section | What it shows |
 |---|---|
-| **Hero** | Your headline, photo, resume download and links, and your case studies as a fan of windows |
+| **Hero** | Your headline, photo, a button to request your resume, and links, and your case studies as a fan of windows |
 | **About** | A summary, your current role, four figures, and skills grouped by what you use them for |
 | **Experience** | Your work history, with durations worked out from the dates so they stay current |
 | **Focus** | The kinds of work you do most |
 | **Work** | Your projects in a grid that filters by type, with details in a dialog |
 | **Case studies** | A page per larger project at `/work/<name>/`: the problem, what you built, how it works, the hard parts and screenshots |
 | **Activity** | Optional: a six-month commit grid and the latest release and commit from your public GitHub repositories |
-| **Contact** | A contact form, your email and profiles |
+| **Contact** | A contact form, your email and profiles. The form also takes resume requests with just a name and an email, so your resume is never published |
 
 Around these:
 
-- **Command menu:** `Ctrl+K` or `⌘K` jumps to a section or a case study, switches theme or language, copies your email or opens your resume.
+- **Command menu:** `Ctrl+K` or `⌘K` jumps to a section or a case study, switches theme or language, copies your email or requests your resume.
 - **Two languages and two themes,** following the visitor's browser and system until they pick.
 - **Plain HTML first:** every page is rendered to HTML when the site is built, so it shows before JavaScript loads, search engines can read it, and it works with JavaScript off.
 - **Accessible:** keyboard support, reduced motion, and automated accessibility checks on every change.
@@ -60,10 +60,10 @@ Everything about the person behind the site is in `content/`:
 
 | File | What it holds |
 |---|---|
-| `site.json` | Your name, address, email, location, time zone, links, resume files, figures and tech list |
+| `site.json` | Your name, address, email, location, time zone, links, figures and tech list |
 | `en.json`, `de.json` | All text, in English and German. Change both |
 | `facts.json` | Dates and links for your jobs, and the pictures, links and tech lists for your projects |
-| `public/` | Your photo, resumes, screenshots, favicons, social image and privacy page |
+| `public/` | Your photo, screenshots, favicons, social image and privacy page |
 | `email/` | Copies of the contact form's email templates, to paste into EmailJS |
 | `activity.json` | The saved GitHub activity. Written by the deploy; no need to edit |
 
@@ -90,7 +90,8 @@ For your own domain, set `url` in `site.json` to it, enter the domain under **Se
 | `name`, `initials` | Shown in the navigation, footer, page titles and metadata |
 | `logo` | Your logo, such as `/images/logo.svg`, shown in the navigation in place of the initials |
 | `url` | The site's address, without a trailing slash. Used for links, the sitemap and `robots.txt` |
-| `email`, `location` | Shown in the contact section, and used by the contact form |
+| `email` | Shown in the contact section, footer, command menu and metadata |
+| `location` | Used by the contact form's emails |
 | `timezone`, `timezoneLabel` | Your local time in the About section and footer, such as `Europe/Berlin` and `CET / CEST` |
 | `careerStart` | The date your career started, as `YYYY-MM-DD`. Years of experience are worked out from it |
 | `portrait`, `portraitAvif` | Your photo, and an optional smaller AVIF copy for browsers that support it |
@@ -98,7 +99,6 @@ For your own domain, set `url` in `site.json` to it, enter the domain under **Se
 | `shortDescription`, `person` | The description and details for search engines |
 | `socials` | Your profiles. `id` can be `github`, `linkedin` or `xing`, which have icons |
 | `sponsor` | Your sponsor page, such as `https://github.com/sponsors/your-username`, linked from the contact section, footer and command menu |
-| `resume` | Your resume file per language. Without a German one, the English one is used |
 | `stack` | The technologies in the moving band under the hero |
 | `github` | Your GitHub user, for the activity section and the achievements in the About section |
 | `umamiWebsiteId` | The website ID from your Umami Cloud account (the `data-website-id` in its tracking code) |
@@ -112,7 +112,8 @@ Some parts switch themselves off when left empty:
 | `portraitAvif` | Only `portrait` is used |
 | `logo` | The navigation shows your initials in a circle |
 | `sponsor` | No sponsor link |
-| The EmailJS secrets | The contact form shows a notice, and visitors use your email instead |
+| `email` | Your address isn't published, and visitors use the contact form. Remove it from `contactInfo` and `contact_info` too, and see [the contact form](#contact-form) |
+| The EmailJS secrets | The contact form shows a notice that it isn't configured |
 
 The demo privacy page in `public/privacy/index.html` says the site uses no analytics. When you set `umamiWebsiteId`, describe Umami there: it sets no cookies, loads from `cloud.umami.is` and reports visits to `gateway.umami.is`. `npm run check:content` fails until the page mentions Umami.
 
@@ -129,6 +130,8 @@ Each project needs an entry in `facts.json` and text in both language files, mat
 The form sends messages through [EmailJS](https://www.emailjs.com) and is protected by Google reCAPTCHA. Both have free plans. Create an EmailJS service and template (the copies in `content/email/` are a starting point), then add these repository secrets in **Settings → Secrets and variables → Actions**:
 
 `VITE_EMAILJS_USER_ID`, `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_NOTIFY`, `VITE_EMAILJS_NOTIFY_TO`, `VITE_RECAPTCHA_SITE_KEY`
+
+`VITE_EMAILJS_NOTIFY_TO` is optional and ends up in the site's public JavaScript. To keep your address out of it, set **To Email** in the EmailJS template to your address and leave this secret out.
 
 For local development, put the same values in `.env`, as `.env.example` shows.
 

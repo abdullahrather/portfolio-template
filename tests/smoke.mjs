@@ -245,6 +245,40 @@ try {
     });
   }
 
+  await check(site.email ? "the email address shows" : "no email address is published", async () => {
+    const page = await openPage();
+    assert.equal(
+      await page.locator('#contact a[href^="mailto:"], footer a[href^="mailto:"]').count(),
+      site.email ? 3 : 0,
+    );
+    if (!site.email) {
+      assert.doesNotMatch(await page.content(), /mailto:/);
+      await page.keyboard.press("Control+k");
+      assert.equal(await page.getByRole("option", { name: en.ui.cmd.copy }).count(), 0);
+    }
+  });
+
+  await check("requesting the resume needs only a name and an email", async () => {
+    const page = await openPage();
+    const form = page.locator("#request-resume");
+    const fields = () =>
+      form.locator("input[name], textarea[name]:not([name^=g-])").evaluateAll((els) => els.map((el) => el.name));
+    assert.deepEqual(await fields(), ["name", "email", "subject", "message"]);
+
+    await page.locator("#top").getByRole("link", { name: en.ui.resume.request }).click();
+    await form.getByText(en.ui.resume.text).waitFor();
+    assert.deepEqual(await fields(), ["name", "email"]);
+
+    await form.getByRole("button", { name: en.ui.resume.write_message }).click();
+    assert.deepEqual(await fields(), ["name", "email", "subject", "message"]);
+
+    await page.keyboard.press("Control+k");
+    await page.keyboard.type(en.ui.resume.request);
+    await page.keyboard.press("Enter");
+    await form.getByText(en.ui.resume.text).waitFor();
+    assert.equal(await page.locator('a[href$=".pdf"]').count(), 0, "no resume file is linked");
+  });
+
   await check("German language and title load", async () => {
     const page = await openPage({ locale: "de-DE" });
     await page.waitForTimeout(500);

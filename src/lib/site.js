@@ -4,6 +4,7 @@ import site from "@content/site.json";
 
 export const SITE = site;
 export const NAME = site.name;
+/** Optional: without it, the form is the way to get in touch and no address is published. */
 export const EMAIL = site.email;
 export const TIMEZONE = site.timezone;
 export const SOCIALS = site.socials;
@@ -18,8 +19,8 @@ export const SECTIONS = [
   { id: "contact", key: "ui.nav.contact" },
 ];
 
-/** The resume in the visitor's language, or the English one when there is no other. */
-export const getResume = (lang) => site.resume[lang] ?? site.resume.en;
+/** The contact form's id. An address ending in it opens the form as a resume request. */
+export const RESUME_REQUEST = "request-resume";
 
 /** A project repo is private when it has no public GitHub link of its own. */
 export const isPrivateRepo = (url) => !url || url === "#" || url === `https://github.com/${site.github}`;

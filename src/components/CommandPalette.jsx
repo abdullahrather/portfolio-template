@@ -6,7 +6,7 @@ import { useTheme } from "../lib/theme";
 import { useCopy } from "../lib/hooks";
 import { studyPath } from "../lib/route";
 import { toast } from "../lib/toast";
-import { EMAIL, SECTIONS, SOCIALS, SPONSOR, getResume } from "../lib/site";
+import { EMAIL, SECTIONS, SOCIALS, SPONSOR, RESUME_REQUEST } from "../lib/site";
 
 const SECTION_ICONS = {
   about: "sparkle",
@@ -54,7 +54,6 @@ const CommandPalette = ({ open, onOpenChange }) => {
   }, [open]);
 
   const groups = useMemo(() => {
-    const resume = getResume(lang);
     // Sections are on the home page: scroll there, or load it from a case study.
     const go = (id) => () => {
       const section = document.getElementById(id);
@@ -91,33 +90,25 @@ const CommandPalette = ({ open, onOpenChange }) => {
         items: [
           { id: "theme", label: t("ui.cmd.theme"), icon: "sun", run: () => toggleTheme() },
           { id: "lang", label: t("ui.cmd.lang"), icon: "globe", run: () => setLang(lang === "de" ? "en" : "de") },
-          {
-            id: "copy",
-            label: t("ui.cmd.copy"),
-            icon: "copy",
-            hint: EMAIL,
-            run: async () => {
-              if (await copy(EMAIL)) toast(t("ui.contact.copied"));
-            },
-          },
-          {
-            id: "view-resume",
-            label: t("ui.cmd.view_resume"),
-            icon: "file",
-            run: () => {
-              trackEvent("resume_view");
-              visit(resume.href)();
-            },
-          },
+          ...(EMAIL
+            ? [
+                {
+                  id: "copy",
+                  label: t("ui.cmd.copy"),
+                  icon: "copy",
+                  hint: EMAIL,
+                  run: async () => {
+                    if (await copy(EMAIL)) toast(t("ui.contact.copied"));
+                  },
+                },
+              ]
+            : []),
           {
             id: "resume",
-            label: t("ui.cmd.resume"),
-            icon: "download",
-            run: () => {
-              trackEvent("resume_download");
-              const a = Object.assign(document.createElement("a"), { href: resume.href, download: resume.fileName });
-              a.click();
-            },
+            label: t("ui.resume.request"),
+            icon: "file",
+            scrolls: true,
+            run: () => window.location.assign(`/#${RESUME_REQUEST}`),
           },
         ],
       },

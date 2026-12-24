@@ -5,14 +5,15 @@ import { trackEvent } from "../lib/analytics";
 import { useTranslation } from "../lib/i18n";
 import { spotlight, useCopy, useMagnetic, useReveal } from "../lib/hooks";
 import { useTheme } from "../lib/theme";
-import { EMAIL, SITE, SOCIALS, SPONSOR, TIMEZONE } from "../lib/site";
+import { EMAIL, RESUME_REQUEST, SITE, SOCIALS, SPONSOR, TIMEZONE } from "../lib/site";
 
 const USER_ID = import.meta.env.VITE_EMAILJS_USER_ID || "";
 const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || "";
+// Optional, and public like every VITE_ value. Without it, the "To Email" set in the EmailJS template is used.
 const NOTIFY_TO_EMAIL = import.meta.env.VITE_EMAILJS_NOTIFY_TO || "";
 const TEMPLATE_NOTIFY_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_NOTIFY || "";
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || "";
-const IS_FORM_ENABLED = Boolean(USER_ID && SERVICE_ID && NOTIFY_TO_EMAIL && TEMPLATE_NOTIFY_ID && RECAPTCHA_SITE_KEY);
+const IS_FORM_ENABLED = Boolean(USER_ID && SERVICE_ID && TEMPLATE_NOTIFY_ID && RECAPTCHA_SITE_KEY);
 
 // reCAPTCHA (and its Google script) only loads once the visitor starts filling in the form.
 const ReCAPTCHA = lazy(() => import("react-google-recaptcha"));
@@ -111,6 +112,24 @@ const Contact = () => {
   const [recaptchaFailed, setRecaptchaFailed] = useState(false);
   const recaptchaRef = useRef(null);
 
+  // As a resume request, the form asks only for a name and an email, and fills in the rest.
+  const [resumeRequest, setResumeRequest] = useState(false);
+  useEffect(() => {
+    const sync = () => {
+      setResumeRequest(window.location.hash === `#${RESUME_REQUEST}`);
+      setStatus("");
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+
+  const writeMessage = () => {
+    window.history.replaceState(null, "", "#contact");
+    setResumeRequest(false);
+    setStatus("");
+  };
+
   const contactInfo = (t("contact.contact_info") || []).filter((i) => i.link === "#");
 
   const handleChange = (e) => {
@@ -134,8 +153,8 @@ const Contact = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const name = formData.name.trim();
-    const subject = formData.subject.trim();
-    const message = formData.message.trim();
+    const subject = resumeRequest ? t("ui.resume.subject") : formData.subject.trim();
+    const message = resumeRequest ? t("ui.resume.message") : formData.message.trim();
     if (!name || !subject || !message) {
       setStatus("incomplete");
       return;
@@ -156,7 +175,7 @@ const Contact = () => {
     const templateParams = {
       from_name: name,
       from_email: formData.email.trim(),
-      to_email: NOTIFY_TO_EMAIL,
+      ...(NOTIFY_TO_EMAIL && { to_email: NOTIFY_TO_EMAIL }),
       subject,
       subject_encoded: encodeURIComponent(subject),
       message,
@@ -178,7 +197,7 @@ const Contact = () => {
       setStatus("success");
       setJustSent(true);
       setFormData(EMPTY_FORM);
-      trackEvent("contact_submit_success", { method: "emailjs" });
+      trackEvent("contact_submit_success", { method: "emailjs", type: resumeRequest ? "resume" : "message" });
     } catch (error) {
       console.error("EmailJS Error:", error);
       trackEvent("contact_submit_error", { error: error?.text || String(error?.status) });
@@ -208,29 +227,31 @@ const Contact = () => {
         <div className="grid gap-4 lg:grid-cols-5">
           {/* Direct channels */}
           <div ref={reveal} className="flex flex-col gap-4 lg:col-span-2">
-            <div onPointerMove={spotlight} className="card spotlight p-6 sm:p-8">
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-subtle">
-                {t("hero.modal.profiles.email.name")}
-              </p>
-              <a
-                href={`mailto:${EMAIL}`}
-                className="mt-3 block break-all text-xl font-semibold tracking-tight transition-colors hover:text-accent sm:text-2xl"
-                onClick={() => trackEvent("contact_link_email", { link: `mailto:${EMAIL}` })}
-              >
-                {EMAIL}
-              </a>
-              <div className="mt-6 flex flex-wrap gap-2">
-                <button type="button" onClick={copyEmail} className="btn btn-ghost" aria-live="polite">
-                  <Icon name={copied ? "check" : "copy"} className={copied ? "size-4 text-ok" : "size-4"} />
-                  {copied ? t("ui.contact.copied") : t("ui.contact.copy")}
-                </button>
-                <a href={`mailto:${EMAIL}`} className="btn btn-primary">
-                  <Icon name="mail" />
+            {EMAIL && (
+              <div onPointerMove={spotlight} className="card spotlight p-6 sm:p-8">
+                <p className="font-mono text-xs uppercase tracking-[0.2em] text-subtle">
                   {t("hero.modal.profiles.email.name")}
+                </p>
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="mt-3 block break-all text-xl font-semibold tracking-tight transition-colors hover:text-accent sm:text-2xl"
+                  onClick={() => trackEvent("contact_link_email", { link: `mailto:${EMAIL}` })}
+                >
+                  {EMAIL}
                 </a>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  <button type="button" onClick={copyEmail} className="btn btn-ghost" aria-live="polite">
+                    <Icon name={copied ? "check" : "copy"} className={copied ? "size-4 text-ok" : "size-4"} />
+                    {copied ? t("ui.contact.copied") : t("ui.contact.copy")}
+                  </button>
+                  <a href={`mailto:${EMAIL}`} className="btn btn-primary">
+                    <Icon name="mail" />
+                    {t("hero.modal.profiles.email.name")}
+                  </a>
+                </div>
+                <p className="mt-5 text-sm text-muted">{t("ui.contact.response")}</p>
               </div>
-              <p className="mt-5 text-sm text-muted">{t("ui.contact.response")}</p>
-            </div>
+            )}
 
             <ul className="card divide-y divide-line">
               {SOCIALS.map((s) => (
@@ -295,16 +316,31 @@ const Contact = () => {
 
           {/* Form */}
           <form
+            id={RESUME_REQUEST}
             ref={revealForm}
-            action={`mailto:${EMAIL}`}
+            action={EMAIL ? `mailto:${EMAIL}` : undefined}
             method="post"
             encType="text/plain"
             onSubmit={handleSubmit}
             onFocus={() => setEngaged(true)}
             style={{ "--delay": "80ms" }}
-            className="card flex flex-col gap-5 p-6 sm:p-8 lg:col-span-3"
+            className="card flex scroll-mt-6 flex-col gap-5 p-6 sm:p-8 lg:col-span-3"
           >
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-subtle">{t("contact.form_heading")}</p>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-subtle">
+              {resumeRequest ? t("ui.resume.heading") : t("contact.form_heading")}
+            </p>
+            {resumeRequest && (
+              <div className="text-sm text-muted">
+                <p>{t("ui.resume.text")}</p>
+                <button
+                  type="button"
+                  onClick={writeMessage}
+                  className="mt-2 font-medium text-fg underline underline-offset-4 transition-colors hover:text-accent"
+                >
+                  {t("ui.resume.write_message")}
+                </button>
+              </div>
+            )}
             <div className="grid gap-5 sm:grid-cols-2">
               <Field
                 label={t("contact.form.name")}
@@ -326,25 +362,29 @@ const Contact = () => {
                 maxLength={150}
               />
             </div>
-            <Field
-              label={t("contact.form.subject")}
-              name="subject"
-              value={formData.subject}
-              onChange={handleChange}
-              required
-              maxLength={150}
-            />
-            <Field
-              label={t("contact.form.message")}
-              name="message"
-              as="textarea"
-              rows={6}
-              value={formData.message}
-              onChange={handleChange}
-              required
-              maxLength={5000}
-              className="field resize-y"
-            />
+            {!resumeRequest && (
+              <>
+                <Field
+                  label={t("contact.form.subject")}
+                  name="subject"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  required
+                  maxLength={150}
+                />
+                <Field
+                  label={t("contact.form.message")}
+                  name="message"
+                  as="textarea"
+                  rows={6}
+                  value={formData.message}
+                  onChange={handleChange}
+                  required
+                  maxLength={5000}
+                  className="field resize-y"
+                />
+              </>
+            )}
 
             {IS_FORM_ENABLED && (
               <div className="min-h-19.5">
@@ -395,7 +435,7 @@ const Contact = () => {
               )}
               {status === "incomplete" && (
                 <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
-                  {t("ui.contact.incomplete")}
+                  {resumeRequest ? t("ui.resume.incomplete") : t("ui.contact.incomplete")}
                 </p>
               )}
               {!IS_FORM_ENABLED && (
@@ -426,7 +466,7 @@ const Contact = () => {
                   </>
                 ) : (
                   <>
-                    {t("contact.form.submit")}
+                    {resumeRequest ? t("ui.resume.submit") : t("contact.form.submit")}
                     <Icon name="send" className="size-4" />
                   </>
                 )}

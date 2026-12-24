@@ -17,7 +17,6 @@ I want this site to work for everyone, and I aim for WCAG 2.2 level AA. It hasn'
 
 ## Known limits
 
-- The resume PDFs are made outside this project and haven't been checked for accessibility.
 - The contact form uses Google reCAPTCHA, which can be hard to complete with some assistive
   technology. My email address is next to the form as another way to reach me.
 - Project screenshots are small on the page. Each case-study screenshot has a caption and opens at

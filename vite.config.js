@@ -27,7 +27,7 @@ const person = {
   description: site.shortDescription,
   url: `${site.url}/`,
   image: site.url + site.socialImage,
-  email: `mailto:${site.email}`,
+  email: site.email ? `mailto:${site.email}` : undefined,
   sameAs: site.socials.map((social) => social.url),
   knowsAbout: site.person.knowsAbout,
   address: { "@type": "PostalAddress", addressLocality: site.person.locality, addressCountry: site.person.country },
@@ -37,7 +37,6 @@ const head = {
   description: text.ui.meta.description,
   shortDescription: site.shortDescription,
   name: site.name,
-  email: site.email,
   url: `${site.url}/`,
   socialImage: site.url + site.socialImage,
   // The AVIF copy when there is one: browsers that cannot show it skip a preload of that type.
@@ -57,6 +56,10 @@ const siteDetailsInHtml = {
   transformIndexHtml: (html) =>
     html
       // "<" is escaped so nothing in the content can close the script tag.
+      .replace("{{emailLine}}", () => {
+        const email = escapeHtml(site.email ?? "");
+        return email && `Email: <a href="mailto:${email}">${email}</a>`;
+      })
       .replace("{{personJson}}", () => JSON.stringify(person, null, 2).replace(/</g, "\\u003c"))
       .replace(/\{\{(\w+)\}\}/g, (match, key) => (key in head ? escapeHtml(head[key]) : match)),
 };
