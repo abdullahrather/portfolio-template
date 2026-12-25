@@ -92,6 +92,11 @@ for (const project of facts.projects) {
         `Project ${project.slug}: ${project.screens.length} screenshots but ${text.study.screens.length} captions`,
       );
     }
+    if (Boolean(project.video) !== Boolean(text.study.video)) {
+      errors.push(`Project ${project.slug}: a video and its caption must go together`);
+    } else if (project.video && !project.video.startsWith("https://") && !published(project.video)) {
+      errors.push(`Missing video: public${project.video}`);
+    }
   }
 }
 
