@@ -123,6 +123,8 @@ Each project needs an entry in `facts.json` and text in both language files, mat
 
 - **The picture** is either `shot`, a screenshot saved as `name.webp` (1200px wide) and `name-640.webp` (640px wide), both 16:10, or `cover`, one of the drawn schematics: `platform`, `records`, `form`, `kanban`, `chart`, `auth`, `site` or `convert`.
 - **A case study** needs `caseStudy: true` and a `screens` list in `facts.json`, and a `study` block in both language files with a caption per screenshot. The first three case studies also appear in the hero, the first one in front; list your biggest project first. A filter with the id `studies` lists only the projects with a case study.
+- **A video** in a case study is optional: `video` in `facts.json`, a file in `public/` or an `https://` address, and `video` with its caption in the `study` block of both language files. It loads only once somebody plays it.
+- **A link to the documentation** of a project is optional too: `docs` in `facts.json`. It stands beside the GitHub link of the case study.
 - **A GitHub link** marks a project as public; `#` marks it as private.
 
 ### Contact form

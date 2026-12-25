@@ -106,7 +106,7 @@ const CaseStudy = ({ project }) => {
   const studies = (t("projects.items") || []).filter((p) => p.caseStudy);
   const next = studies[(studies.findIndex((p) => p.id === project.id) + 1) % studies.length];
   const [viewing, setViewing] = useState(null);
-  // Numbered in the order shown; a project without screenshots has one part fewer.
+  // Numbered in the order shown; a project without a video or screenshots has fewer parts.
   let part = 0;
 
   return (
@@ -145,6 +145,18 @@ const CaseStudy = ({ project }) => {
                   {t("projects.modal.view_github")}
                 </a>
               )}
+              {project.docs && (
+                <a
+                  href={project.docs}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-ghost"
+                  onClick={() => trackEvent("project_docs", { project: project.slug })}
+                >
+                  <Icon name="file" />
+                  {t("ui.study.docs")}
+                </a>
+              )}
             </div>
           </div>
 
@@ -178,6 +190,29 @@ const CaseStudy = ({ project }) => {
         )}
 
         <div className="mt-14 sm:mt-20">
+          {project.video && (
+            <Block index={++part} title={t("ui.study.video")}>
+              <figure>
+                <Window className="shadow-xl">
+                  {/* Nothing is loaded before somebody presses play. */}
+                  <video
+                    src={project.video}
+                    poster={project.shot}
+                    controls
+                    playsInline
+                    preload="none"
+                    width="1280"
+                    height="800"
+                    aria-label={study.video}
+                    onPlay={(e) => e.target.currentTime < 1 && trackEvent("project_video", { project: project.slug })}
+                    className="aspect-16/10 h-auto w-full"
+                  />
+                </Window>
+                <figcaption className="mt-3 text-sm leading-snug text-muted">{study.video}</figcaption>
+              </figure>
+            </Block>
+          )}
+
           <Block index={++part} title={study.problem.title}>
             <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-muted">
               {study.problem.paragraphs.map((paragraph) => (

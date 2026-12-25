@@ -170,8 +170,32 @@ try {
       // The last case study leads on to the first.
       await home.getByRole("link", { name: new RegExp(en.ui.study.next) }).click();
       await home.waitForURL(new RegExp(`/${studyPath(first)}$`));
-      assert.equal(await home.locator("main figure").count(), first.screens.length);
+      assert.equal(await home.locator("main figure").count(), first.screens.length + (first.video ? 1 : 0));
     });
+
+    const documented = studies.find((study) => study.docs);
+    if (documented) {
+      await check("a case study links to the documentation", async () => {
+        const page = await openPage({ javaScriptEnabled: false, path: studyPath(documented) });
+        const link = page.getByRole("link", { name: en.ui.study.docs, exact: true });
+        assert.equal(await link.getAttribute("href"), documented.docs);
+      });
+    }
+
+    const filmed = studies.find((study) => study.video);
+    if (filmed) {
+      await check("the video of a case study waits until somebody plays it", async () => {
+        const page = await openPage({ path: studyPath(filmed) });
+        const video = page.locator("main video");
+        await video.scrollIntoViewIfNeeded();
+        const loaded = await page.evaluate(
+          (url) => performance.getEntriesByName(url).length,
+          await video.evaluate((one) => one.src),
+        );
+        assert.equal(loaded, 0, "it loads before somebody plays it");
+        assert.equal(await video.getAttribute("aria-label"), filmed.study.video);
+      });
+    }
 
     const shown = studies.find((study) => study.screens.length > 1);
     if (shown) {
