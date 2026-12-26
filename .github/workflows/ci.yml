@@ -102,3 +102,43 @@ jobs:
           name: site
           path: dist
       - run: npm run test:smoke
+
+  layout:
+    name: Layout
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+
+      - name: Open the site
+        run: |
+          npx vite preview --port 4173 --strictPort > "$RUNNER_TEMP/preview.txt" 2>&1 &
+          curl --silent --fail --output /dev/null --retry 20 --retry-delay 1 --retry-all-errors http://localhost:4173/ || { cat "$RUNNER_TEMP/preview.txt"; exit 1; }
+
+      - name: Look for broken layouts in English
+        uses: abdullahrather/layoutsnag@v1
+        with:
+          urls: http://localhost:4173
+          site: true
+          report-name: layout-english
+
+      # The page remembers the visitor's language in the browser.
+      - name: Choose German
+        run: echo '{"cookies":[],"origins":[{"origin":"http://localhost:4173","localStorage":[{"name":"lang","value":"de"}]}]}' > "$RUNNER_TEMP/german.json"
+
+      - name: Look for broken layouts in German
+        uses: abdullahrather/layoutsnag@v1
+        with:
+          urls: http://localhost:4173
+          site: true
+          session: ${{ runner.temp }}/german.json
+          report-name: layout-german
