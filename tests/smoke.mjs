@@ -220,7 +220,12 @@ try {
     const page = await openPage();
     await page.evaluate(() => document.getElementById("projects").scrollIntoView({ behavior: "instant" }));
     if (facts.projects.some((p) => !p.caseStudy)) {
-      await page.locator("#projects article button").first().click();
+      // The first projects may all have a case study, which has no details button.
+      const details = page.locator("#projects article button");
+      if ((await details.count()) === 0) {
+        await page.getByRole("button", { name: en.projects.toggle.view_all }).click();
+      }
+      await details.first().click();
       assert.equal(await page.locator("dialog[open]").count(), 1);
       await page.keyboard.press("Escape");
     }
